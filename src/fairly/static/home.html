@@ -955,11 +955,39 @@
       background: #F6F8F9;
       border: 1px solid #D3E0E3;
       border-radius: 10px;
-      padding: 14px 16px;
+      padding: 16px 18px;
       white-space: pre-wrap;
-      font-size: 0.94rem;
-      line-height: 1.65;
+      font-size: 0.96rem;
+      line-height: 1.75;
       margin: 12px 0;
+    }
+
+    .placeholder-chip {
+      display: inline-block;
+      padding: 1px 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      background: #FFF6DB;
+      border: 1.5px dashed #C77700;
+      color: #7A4A00;
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      font-weight: 600;
+      vertical-align: baseline;
+    }
+
+    .placeholder-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #FFF6DB;
+      border: 1px solid #F1D48A;
+      color: #6B4200;
+      font-size: 0.83rem;
     }
 
     @media (max-width: 640px) {
@@ -1055,10 +1083,10 @@
           <div class="coverage" aria-label="What Fairly checks">
             <div class="coverage-card">
               <span class="tag tag-today">Checked today</span>
-              <h2>Ontario Human Rights Code &amp; listing score</h2>
+              <h2>Ontario housing rules &amp; listing score</h2>
               <ul>
-                <li>Family status, age, disability, and public assistance wording</li>
-                <li>Every flag cites the OHRC source and suggests a fix</li>
+                <li>Ontario Human Rights Code &amp; O. Reg. 290/98 wording</li>
+                <li>Residential Tenancies Act: illegal deposits, payment rules &amp; entry notice</li>
                 <li>100-point listing score across Fairly's 5 dimensions</li>
                 <li>Compliant rewrite with before/after score comparison</li>
               </ul>
@@ -1067,9 +1095,9 @@
               <span class="tag tag-next">Coming next</span>
               <h2>More checks and easier input</h2>
               <ul>
-                <li>Residential Tenancies Act: deposits and entry notice</li>
                 <li>Upload a file or paste a listing link</li>
                 <li>Live local rent-price comparables</li>
+                <li>Condo bylaw and municipal licensing checks</li>
               </ul>
             </div>
           </div>
@@ -1159,7 +1187,7 @@
               <div id="clean-copy-box" class="clean-copy-box"></div>
 
               <div class="limits-box">
-                <strong>Honest limits:</strong> Checks Ontario Human Rights Code guidance via OHRC sources and scores copy against Fairly's fixed 100-point rubric. Residential Tenancies Act checks and live market-price comparables are next. Educational information only, not legal advice.
+                <strong>Honest limits:</strong> Checks Ontario Human Rights Code (OHRC) and Residential Tenancies Act (Standard Lease &amp; LTB entry guidance), plus Fairly's fixed 100-point rubric. Does not verify condo bylaws or live market rent comparables. Educational information only, not legal advice.
               </div>
 
               <div class="slide-footer">
@@ -1188,7 +1216,7 @@
 
     const SAMPLES = {
       conflict: {
-        text: "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown\nAvailable May 1 · $2,450/month (water included, hydro extra)\n\nRenovated 850 sq ft corner unit on the 6th floor with stainless steel appliances, dishwasher, private balcony, and 1 underground parking spot. Five-minute walk to the subway, groceries, and cafes.\n\nPlease note: adult building, not suitable for children. Must provide proof of employment — no ODSP or Ontario Works. No pets. First and last month's rent required. Message 555-0142 to book a viewing."
+        text: "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown\nAvailable May 1 · $2,450/month (water included, hydro extra)\n\nRenovated 850 sq ft corner unit on the 6th floor with stainless steel appliances, dishwasher, private balcony, and 1 underground parking spot. Five-minute walk to the subway, groceries, and cafes.\n\nPlease note: adult building, not suitable for children. No ODSP or Ontario Works. No pets. First and last month's rent plus $500 damage deposit and 12 post-dated cheques required. Landlord may drop by anytime for inspections. Message 555-0142 to book a viewing."
       },
       subtle: {
         text: "Bright 1-Bedroom Lower-Level Suite — 48 Fictional Oak St, North York\nAvailable June 1 · $1,750/month including heat and water\n\nFreshly painted basement apartment with private side entrance, updated kitchen cabinets, full 4-piece bath, and shared laundry on site. Short walk to Finch Station, parks, and library.\n\nIdeal for a single professional or quiet couple. Building is not soundproof. Guarantor required for students and newcomers. Rent must not exceed 30% of income. Call 555-0188 for details."
@@ -1288,13 +1316,62 @@
       {
         pattern: /\bno pets\b/gi,
         severity: "subtle",
-        ground: "Disability (service animals)",
-        citation_label: "Ontario Human Rights Code, s. 2(1); OHRC Fair Rental Ad Fact Sheet",
+        law_source: "Ontario Human Rights Code",
+        ground: "Disability (service animals) & RTA s. 14",
+        citation_label: "Ontario Human Rights Code, s. 2(1); RTA s. 14; OHRC Fact Sheet",
         citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
         source_excerpt: "Persons with disabilities who use service animals (such as guide dogs) cannot be denied access to any kind of housing based on a 'no pets' rule.",
-        observation: "Blanket 'no pets' phrasing can deter people who use service animals, which must always be accommodated.",
-        suggested_rewrite: "State clearly that service animals are always welcome.",
+        observation: "Service animals must always be accommodated under the Human Rights Code, and blanket 'no pets' clauses in Ontario leases are void under RTA s. 14 (except condo bylaws).",
+        suggested_rewrite: "State clearly that service animals are always welcome (and note any applicable condo pet bylaws separately).",
         replacement: "Service animals are always welcome"
+      },
+      {
+        pattern: /\b(\$?\d[\d,]*\s+)?(damage|security|pet)\s+deposit\b/gi,
+        severity: "direct",
+        law_source: "Residential Tenancies Act",
+        ground: "Prohibited deposits (RTA ss. 105-106, 134)",
+        citation_label: "Residential Tenancies Act, ss. 105-106 & 134; Guide to Ontario's standard lease",
+        citation_url: "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+        source_excerpt: "A rent deposit cannot be used as a damage deposit. Void terms include those that require the tenant to pay deposits, fees or penalties that are not permitted under the act (e.g., damage or pet deposits).",
+        observation: "Under the Ontario Residential Tenancies Act, only a last-month rent deposit and a refundable key deposit (at replacement cost) are allowed—damage and pet deposits are prohibited.",
+        suggested_rewrite: "Remove the damage or pet deposit requirement; state only last month's rent deposit if required.",
+        replacement: ""
+      },
+      {
+        pattern: /\b(\d+\s+)?post[- ]?dated\s+cheques?\s*(required|mandatory|only)?\b/gi,
+        severity: "direct",
+        law_source: "Residential Tenancies Act",
+        ground: "Payment method rules (RTA s. 108)",
+        citation_label: "Residential Tenancies Act, 2006, s. 108",
+        citation_url: "https://www.ontario.ca/laws/statute/06r17",
+        source_excerpt: "Neither a landlord nor a tenancy agreement shall require a tenant or prospective tenant to provide post-dated cheques or permit automatic debiting of a bank account.",
+        observation: "Section 108 of the RTA prohibits requiring post-dated cheques or automatic debit payments from tenants or prospective tenants.",
+        suggested_rewrite: "Remove the requirement; tenants may choose their preferred agreed payment method.",
+        replacement: ""
+      },
+      {
+        pattern: /\b(landlord\s+)?(may|can|will)\s+(drop by|enter)\s+(anytime|at any time|without notice)[^.!?\n]*/gi,
+        severity: "direct",
+        law_source: "Residential Tenancies Act",
+        ground: "Landlord right of entry (RTA ss. 26-27)",
+        citation_label: "LTB Interpretation Guideline 19: Landlord's Right of Entry (RTA ss. 26-27)",
+        citation_url: "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/19%20-%20The%20Landlords%20Right%20of%20Entry%20into%20a%20Rental%20Unit.html",
+        source_excerpt: "Section 27 provides that a landlord may enter a rental unit in accordance with written notice given to the tenant at least 24 hours before the time of entry between 8:00 a.m. and 8:00 p.m.",
+        observation: "Outside emergencies or consent, Ontario landlords must provide at least 24 hours' written notice for entry between 8:00 a.m. and 8:00 p.m.",
+        suggested_rewrite: "Remove this claim or state that entry follows Ontario's 24-hour written notice rules.",
+        replacement: "Landlord entry follows Ontario's 24-hour written notice rules"
+      },
+      {
+        pattern: /\bno\s+(overnight\s+)?guests\b/gi,
+        severity: "direct",
+        law_source: "Residential Tenancies Act",
+        ground: "Void lease restriction (Standard Lease s. 15)",
+        citation_label: "Guide to Ontario's standard lease (Section 15: Additional terms)",
+        citation_url: "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+        source_excerpt: "Void and unenforceable terms include those that do not allow guests, roommates, any additional occupants.",
+        observation: "Banning guests or overnight visitors is void and unenforceable under Ontario's Residential Tenancies Act.",
+        suggested_rewrite: "Remove guest restrictions from the listing.",
+        replacement: ""
       }
     ];
 
@@ -1461,6 +1538,7 @@
             end: m.index + m[0].length,
             phrase: m[0],
             severity: rule.severity,
+            law_source: rule.law_source || "Ontario Human Rights Code",
             ground: rule.ground,
             observation: rule.observation,
             citation_label: rule.citation_label,
@@ -1577,6 +1655,11 @@
       goToSlide(2);
     }
 
+    function formatRewriteHtml(text) {
+      const escaped = escapeHtml(text);
+      return escaped.replace(/\[([^\]]+)\]/g, (_, inner) => `<span class="placeholder-chip">[${inner}]</span>`);
+    }
+
     function renderCitationPanel() {
       const panel = $("citation-panel");
       const score = state.result.original_score || scoreListingLocal(state.text, state.spans.length);
@@ -1630,6 +1713,7 @@
           `;
           return;
         }
+        const placeholders = (suggested.match(/\[[^\]]+\]/g) || []);
         panel.innerHTML = `
           <div class="cite-bar">
             <div class="cite-bar-left">
@@ -1639,8 +1723,13 @@
             <button type="button" class="btn btn-primary btn-sm" id="use-rewrite-btn">Use this rewrite</button>
           </div>
           <div class="cite-body">
-            <div class="rewrite-preview">${escapeHtml(suggested)}</div>
-            <p class="cite-obs" style="margin:0; font-size:0.81rem;">Bracketed placeholders like [add ...] are not counted in the score until you fill them in.</p>
+            ${placeholders.length ? `
+              <div class="placeholder-banner">
+                <strong>${placeholders.length} detail${placeholders.length === 1 ? "" : "s"} to fill in:</strong>
+                <span>Highlighted blanks below are missing from your draft and do not count toward the score until filled in.</span>
+              </div>
+            ` : ""}
+            <div class="rewrite-preview">${formatRewriteHtml(suggested)}</div>
           </div>
         `;
         $("use-rewrite-btn").addEventListener("click", applySuggestedCopyToEditor);
@@ -1652,17 +1741,18 @@
         panel.innerHTML = `
           <div class="cite-body">
             <span class="status-pill is-ok" style="margin-bottom:8px;">Clear</span>
-            <p class="cite-obs" style="margin:0;">No wording conflicted with the checked Ontario Human Rights Code guidance.</p>
+            <p class="cite-obs" style="margin:0;">No wording conflicted with the checked Ontario Human Rights Code or Residential Tenancies Act guidance.</p>
           </div>
         `;
         return;
       }
 
       const f = state.spans[state.activeIdx];
+      const lawTag = f.law_source || "Ontario Human Rights Code";
       panel.innerHTML = `
         <div class="cite-bar">
           <div class="cite-bar-left">
-            <span class="kind-badge legal">Legal conflict</span>
+            <span class="kind-badge legal">${escapeHtml(lawTag)}</span>
             <span class="cite-counter">${state.activeIdx + 1} / ${count}</span>
             <span class="ground-tag ${f.severity}">${escapeHtml(f.ground)}</span>
           </div>
@@ -1747,7 +1837,7 @@
           <div class="summary-value ${count > 0 ? "is-bad" : "is-ok"}">
             ${count > 0 ? `Needs review: ${count} issue${count === 1 ? "" : "s"}` : "Clear: 0 issues"}
           </div>
-          <div style="font-size:0.83rem; color:var(--ink-secondary);">Ontario Human Rights Code (OHRC guidance)</div>
+          <div style="font-size:0.83rem; color:var(--ink-secondary);">Human Rights Code &amp; Residential Tenancies Act</div>
         </div>
         <div class="summary-card is-score">
           <div class="score-big">${score.total}</div>

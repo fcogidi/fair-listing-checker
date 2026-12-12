@@ -1,17 +1,13 @@
-"""Optional Cloudflare Workers AI scoring via Clef-flash and Clairic-flash.
+"""Optional Cloudflare Workers AI scoring via Clef-flash.
 
-Uses:
-- ``@cf/cloudflare/clef-flash`` for calibrated yes/no semantic checks against the
-  fixed Ontario listing rubric (eliminating regex false positives like "no parking").
-- ``@cf/cloudflare/clairic-flash`` for typed rent/bedroom/neighbourhood extraction
-  and a market rent estimate.
+Uses ``@cf/cloudflare/clef-flash`` for calibrated yes/no semantic checks against
+the fixed Ontario listing rubric (avoiding regex false positives like "no parking").
 
 Activated automatically when ``CF_API_KEY`` is set in ``.env`` or the environment.
-If ``CF_API_KEY`` is missing, invalid, or Cloudflare returns an error, every entry
-point returns ``None`` cleanly so ``scoring.py`` falls back to local Python rules.
+If ``CF_API_KEY`` is missing, invalid, or Cloudflare returns an error, returns
+``None`` cleanly so ``scoring.py`` falls back to local Python rules.
 """
 
-from concurrent.futures import ThreadPoolExecutor
 import os
 import time
 from typing import Any
@@ -20,9 +16,7 @@ import requests
 
 CF_API_BASE = "https://api.cloudflare.com/client/v4"
 CLEF_MODEL = "@cf/cloudflare/clef-flash"
-CLAIRIC_MODEL = "@cf/cloudflare/clairic-flash"
 
-_SESSION = requests.Session()
 _DISCOVERED_ACCOUNT_ID: str | None = None
 
 # Semantic rubric questions sent to Clef-flash in one batched call.
@@ -69,31 +63,6 @@ CLEF_RUBRIC_QUESTIONS: dict[str, dict[str, str]] = {
     },
 }
 
-CLAIRIC_FIELDS: dict[str, dict[str, Any]] = {
-    "monthly_rent_cad": {
-        "type": "number",
-        "decimals": 0,
-        "unit": "CAD",
-        "instructions": "Monthly rent amount in CAD only; ignore security, damage, or key deposits",
-    },
-    "bedrooms": {
-        "type": "number",
-        "decimals": 0,
-        "instructions": "Number of bedrooms (0 for bachelor or studio)",
-    },
-    "neighbourhood": {
-        "type": "text",
-        "instructions": "General neighbourhood, city, or intersection where the rental is located",
-    },
-    "estimated_market_rent_cad": {
-        "type": "estimate",
-        "min": 600,
-        "max": 8000,
-        "step": 50,
-        "instructions": "Typical Ontario monthly rent in CAD for a rental unit of this size and area",
-    },
-}
-
 
 def get_cf_credentials() -> tuple[str, str]:
     """Return (api_key, account_id) from env, auto-discovering account_id once if omitted."""
@@ -116,7 +85,7 @@ def get_cf_credentials() -> tuple[str, str]:
         return api_key, account_id
 
     try:
-        resp = _SESSION.get(
+        resp = requests.get(
             f"{CF_API_BASE}/accounts",
             headers={"Authorization": f"Bearer {api_key}"},
             params={"per_page": 1},
@@ -151,77 +120,8 @@ def _unwrap_answers(data: dict[str, Any]) -> dict[str, Any]:
     return {}
 
 
-def _post_cf(url: str, api_key: str, payload: dict[str, Any], timeout: int = 12) -> dict[str, Any]:
-    headers = {"Authorization": f"Bearer {api_key}"}
-    for attempt in range(2):
-        resp = requests.post(url, headers=headers, json=payload, timeout=timeout)
-        if resp.status_code in (502, 503, 504) and attempt == 0:
-            time.sleep(0.25)
-            continue
-        resp.raise_for_status()
-        return resp.json()
-    raise RuntimeError("Cloudflare Workers AI request failed")
-
-
-def _run_clef(api_key: str, account_id: str, text: str) -> dict[str, float] | None:
-    data = _post_cf(
-        f"{CF_API_BASE}/accounts/{account_id}/ai/run/{CLEF_MODEL}",
-        api_key,
-        {
-            "model": "clef-flash",
-            "state": text,
-            "questions": CLEF_RUBRIC_QUESTIONS,
-        },
-        timeout=12,
-    )
-    answers = _unwrap_answers(data)
-    if not answers:
-        return None
-    probs: dict[str, float] = {}
-    for qid, ans in answers.items():
-        if isinstance(ans, dict) and isinstance(ans.get("noul"), (int, float)):
-            probs[qid] = float(ans["noul"])
-    return probs or None
-
-
-def _run_clairic(api_key: str, account_id: str, text: str) -> dict[str, Any] | None:
-    data = _post_cf(
-        f"{CF_API_BASE}/accounts/{account_id}/ai/run/{CLAIRIC_MODEL}",
-        api_key,
-        {
-            "model": "clairic-flash",
-            "state": text,
-            "fields": CLAIRIC_FIELDS,
-        },
-        timeout=12,
-    )
-    answers = _unwrap_answers(data)
-    if not answers:
-        return None
-
-    def _val(field: str) -> Any:
-        item = answers.get(field)
-        return item.get("value") if isinstance(item, dict) else None
-
-    est = answers.get("estimated_market_rent_cad")
-    market_est = None
-    if isinstance(est, dict) and est.get("median") is not None:
-        market_est = {
-            "median": est.get("median"),
-            "p10": est.get("p10"),
-            "p90": est.get("p90"),
-        }
-
-    return {
-        "monthly_rent_cad": _val("monthly_rent_cad"),
-        "bedrooms": _val("bedrooms"),
-        "neighbourhood": _val("neighbourhood"),
-        "estimated_market_rent_cad": market_est,
-    }
-
-
 def evaluate_with_cloudflare(text: str) -> dict[str, Any] | None:
-    """Run Clef-flash and Clairic-flash in parallel; return None on missing key or error."""
+    """Run Clef-flash semantic rubric checks; return None on missing key or error."""
     if not text.strip():
         return None
     api_key, account_id = get_cf_credentials()
@@ -229,29 +129,37 @@ def evaluate_with_cloudflare(text: str) -> dict[str, Any] | None:
         return None
 
     t0 = time.perf_counter()
-    clef_probs: dict[str, float] | None = None
-    extracted: dict[str, Any] | None = None
+    url = f"{CF_API_BASE}/accounts/{account_id}/ai/run/{CLEF_MODEL}"
+    headers = {"Authorization": f"Bearer {api_key}"}
+    payload = {
+        "model": "clef-flash",
+        "state": text,
+        "questions": CLEF_RUBRIC_QUESTIONS,
+    }
 
     try:
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            f_clef = pool.submit(_run_clef, api_key, account_id, text)
-            f_clairic = pool.submit(_run_clairic, api_key, account_id, text)
-            try:
-                clef_probs = f_clef.result()
-            except Exception:
-                clef_probs = None
-            try:
-                extracted = f_clairic.result()
-            except Exception:
-                extracted = None
+        data: dict[str, Any] | None = None
+        for attempt in range(2):
+            resp = requests.post(url, headers=headers, json=payload, timeout=10)
+            if resp.status_code in (502, 503, 504) and attempt == 0:
+                time.sleep(0.25)
+                continue
+            resp.raise_for_status()
+            data = resp.json()
+            break
     except Exception:
         return None
 
-    if not clef_probs and not extracted:
+    answers = _unwrap_answers(data or {})
+    probs: dict[str, float] = {}
+    for qid, ans in answers.items():
+        if isinstance(ans, dict) and isinstance(ans.get("noul"), (int, float)):
+            probs[qid] = float(ans["noul"])
+
+    if not probs:
         return None
 
     return {
-        "clef_probs": clef_probs or {},
-        "extracted": extracted,
+        "clef_probs": probs,
         "cf_elapsed_ms": int((time.perf_counter() - t0) * 1000),
     }

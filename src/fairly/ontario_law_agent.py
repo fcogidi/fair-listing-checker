@@ -82,11 +82,31 @@ ONTARIO_LAW_SOURCES = {
             "when the Code does not apply."
         ),
     },
+    "ontario_standard_lease_guide": {
+        "title": "Government of Ontario: Guide to Ontario's standard lease (RTA)",
+        "url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+        "topics": (
+            "Residential Tenancies Act standard lease rules, rent deposit (last month's rent only), "
+            "key deposit limits, void additional terms (no pets, no guests or roommates, "
+            "damage deposits, pet deposits, illegal fees or penalties, shifting landlord repairs)."
+        ),
+    },
+    "ltb_entry_guideline_19": {
+        "title": "LTB Interpretation Guideline 19: The Landlord's Right of Entry (RTA ss. 26-27)",
+        "url": "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/19%20-%20The%20Landlords%20Right%20of%20Entry%20into%20a%20Rental%20Unit.html",
+        "topics": (
+            "Landlord right of entry under RTA sections 26 and 27, 24 hours written notice "
+            "between 8:00 a.m. and 8:00 p.m., entry without notice only for emergencies or consent, "
+            "reasonable enjoyment and privacy."
+        ),
+    },
 }
 
 _ALLOWED_URLS = {info["url"] for info in ONTARIO_LAW_SOURCES.values()} | {
     "https://www.ontario.ca/laws/statute/90h19",
     "https://www.ontario.ca/laws/regulation/980290",
+    "https://www.ontario.ca/laws/statute/06r17",
+    "https://www.ontario.ca/laws/regulation/060516",
 }
 
 _DOC_CACHE: dict[str, dict[str, Any]] = {}
@@ -113,6 +133,10 @@ _TOPIC_HINTS: list[tuple[re.Pattern[str], str]] = [
      "citizenship place of origin race creed newcomers"),
     (re.compile(r"\b(female|male|women|men|girl|boy|lgbt|gay|lesbian|trans|couple|single|married|student|senior|mature|young)\b", re.I),
      "sex marital status age sexual orientation gender identity student"),
+    (re.compile(r"\b(deposit|damage|security|fee|penalty|key|cheque|check|post[- ]?dated|auto[- ]?debit|pre[- ]?authorized)\b", re.I),
+     "rent deposit damage deposit pet deposit key deposit additional terms void standard lease"),
+    (re.compile(r"\b(drop by|enter|entry|anytime|inspect|inspection|notice|guest|guests|overnight|roommate|occupant|repair|maintenance)\b", re.I),
+     "right of entry 24 hours written notice section 27 guests roommates repairs void additional terms"),
 ]
 
 _RESPONSE_SCHEMA: dict[str, Any] = {
@@ -133,6 +157,10 @@ _RESPONSE_SCHEMA: dict[str, Any] = {
                     "properties": {
                         "phrase": {"type": "string"},
                         "severity": {"type": "string", "enum": ["direct", "subtle"]},
+                        "law_source": {
+                            "type": "string",
+                            "enum": ["Ontario Human Rights Code", "Residential Tenancies Act"],
+                        },
                         "ground": {"type": "string"},
                         "observation": {"type": "string"},
                         "citation_label": {"type": "string"},
@@ -143,6 +171,7 @@ _RESPONSE_SCHEMA: dict[str, Any] = {
                     "required": [
                         "phrase",
                         "severity",
+                        "law_source",
                         "ground",
                         "observation",
                         "citation_label",
@@ -299,6 +328,8 @@ def _retrieve_supporting_excerpts(text: str, shared: bool, top_k: int = 4) -> li
         "ohrc_identifying_discrimination",
         "ohrc_duty_to_accommodate",
         "ohrc_policy_overview",
+        "ontario_standard_lease_guide",
+        "ltb_entry_guideline_19",
     ):
         doc = _DOC_CACHE.get(doc_id)
         if not doc:
@@ -336,31 +367,37 @@ def _build_system_prompt() -> str:
     factsheet_text = factsheet.get("full_text", "").strip()
     factsheet_url = ONTARIO_LAW_SOURCES["ohrc_fair_ad_factsheet"]["url"]
 
-    return f"""You review draft Ontario rental housing advertisements against published Ontario Human Rights Commission (OHRC) guidance (educational prototype, NOT legal advice).
+    return f"""You review draft Ontario rental housing advertisements against TWO Ontario frameworks: (1) the Ontario Human Rights Code & OHRC guidance, and (2) the Ontario Residential Tenancies Act, 2006 (RTA) & Standard Lease / LTB guidance (educational prototype, NOT legal advice).
 
-PRIMARY OFFICIAL SOURCE ({factsheet_url}):
+PRIMARY OHRC SOURCE ({factsheet_url}):
 {factsheet_text}
 
 STATUTORY REFERENCE NOTES:
-- Ontario Human Rights Code, R.S.O. 1990, c. H.19, s. 2(1) covers 16 protected grounds: race, ancestry, place of origin, colour, ethnic origin, citizenship, creed, sex, sexual orientation, gender identity, gender expression, age, marital status, family status, disability, and receipt of public assistance.
-- Section 13(1) prohibits publishing or displaying a notice, sign, or representation indicating an intention to discriminate.
-- Section 21(1) exempts shared accommodation where the tenant shares a bathroom or kitchen with the owner or owner's family.
-- Ontario Regulation 290/98 governs permissible tenant screening (credit checks, rental history, income info alongside credit/rental history, equal guarantor rules; no rent-to-income ratios such as 30% cut-offs outside subsidized housing).
+1. Ontario Human Rights Code, R.S.O. 1990, c. H.19 (https://www.ontario.ca/laws/statute/90h19):
+   - s. 2(1): 16 protected grounds: race, ancestry, place of origin, colour, ethnic origin, citizenship, creed, sex, sexual orientation, gender identity, gender expression, age, marital status, family status, disability, and receipt of public assistance.
+   - s. 13(1): prohibits publishing or displaying a notice, sign, or representation indicating an intention to discriminate.
+   - s. 21(1): exempts shared accommodation where the tenant shares a bathroom or kitchen with the owner or owner's family.
+   - O. Reg. 290/98 (https://www.ontario.ca/laws/regulation/980290): permits credit checks, rental history, income info (evaluated alongside credit/rental history unless none provided), and equal guarantor rules; prohibits rent-to-income ratios (e.g., 30% cut-off) outside subsidized housing.
+2. Residential Tenancies Act, 2006, S.O. 2006, c. 17 (https://www.ontario.ca/laws/statute/06r17) & Standard Lease Guide (https://www.ontario.ca/page/guide-ontarios-standard-lease) & LTB Guideline 19 (https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/19%20-%20The%20Landlords%20Right%20of%20Entry%20into%20a%20Rental%20Unit.html):
+   - Deposits & fees (ss. 105-106, 134; O. Reg. 516/06 s. 17): the ONLY security deposit allowed is a rent deposit (last month's rent) plus a refundable key deposit capped at actual replacement cost. Damage deposits, pet deposits, extra security deposits, and application/admin fees are prohibited.
+   - Payment methods (s. 108): landlords cannot REQUIRE post-dated cheques, pre-authorized bank debits, or automatic credit card payments from a tenant or prospective tenant.
+   - Right of entry (ss. 26-27; LTB Guideline 19): outside emergencies or consent at time of entry, landlords must give at least 24 hours' written notice for entry between 8:00 a.m. and 8:00 p.m. Claims like "drop by anytime" or "enter without notice" conflict with the RTA.
+   - Void additional terms (s. 14; Standard Lease s. 15): lease terms banning guests, roommates, or additional occupants, or shifting landlord maintenance responsibilities to tenants, are void. For "no pets": service animals are always protected under the Human Rights Code s. 2(1), and blanket "no pets" lease clauses are void under RTA s. 14 (except condominium bylaws).
 
 INSTRUCTIONS:
-1. Inspect ONLY the rental ad text against the primary OHRC source above and any supplemental official excerpts provided in the user message.
-2. Flag every direct restriction ("direct") and subtle or accidental preference ("subtle") that conflicts with the OHRC guidance.
-3. Do NOT flag non-human-rights items that are outside the OHRC sources (such as damage deposits or landlord entry notice, which belong to a separate Residential Tenancies Act check).
-4. If shared_kitchen_or_bathroom_with_landlord is true, still identify phrases that would normally conflict while clearly noting the s. 21(1) exception in overall_observation.
+1. Check advert_description against BOTH the Ontario Human Rights Code (OHRC + O. Reg. 290/98) AND the Residential Tenancies Act (Standard Lease Guide + LTB Guideline 19) using the sources above and supplemental excerpts.
+2. Flag every direct restriction or illegal tenancy term ("direct") and subtle preference or misleading clause ("subtle"). Set law_source to "Ontario Human Rights Code" or "Residential Tenancies Act".
+3. Do NOT flag lawful terms (e.g., "First and last month's rent required" is lawful under RTA s. 106; "standard references and credit check" is lawful under O. Reg. 290/98).
+4. If shared_kitchen_or_bathroom_with_landlord is true, still flag phrases while noting the s. 21(1) / RTA s. 5(i) shared-space exemption in overall_observation.
 5. Each "phrase" MUST be an exact verbatim substring copied character-for-character from advert_description.
-6. Each "citation_url" MUST be one of the exact official URLs provided in the prompt or supplemental excerpts.
-7. Each "source_excerpt" MUST be a short verbatim quote (1-2 sentences) from the provided OHRC text.
+6. Each "citation_url" MUST be one of the exact official URLs provided in this prompt or supplemental excerpts.
+7. Each "source_excerpt" MUST be a short verbatim quote (1-2 sentences) from the provided official text.
 8. Keep observation and suggested_rewrite concise (1-2 plain sentences each).
-9. If the ad describes only the unit with no human-rights conflicts, return status "pass" and findings [].
+9. If the ad has no Human Rights Code or RTA conflicts, return status "pass" and findings [].
 10. Always write "suggested_copy": a compliant, plain-language, market-competitive rewrite of the listing with a short headline line and 2-3 readable paragraphs (roughly 70-180 words, concise sentences).
-    - Remove or neutrally reframe every flagged phrase (e.g., replace "No pets" with "Service animals are always welcome"; replace employment-only rules with neutral screening applied fairly to all applicants).
+    - Remove or neutrally reframe every flagged OHRC and RTA phrase (e.g., replace "No pets" with "Service animals are always welcome"; replace illegal deposits with lawful last month's rent deposit only; replace unlawful entry wording with "Entry follows Ontario's 24-hour written notice rules").
     - NEVER invent property facts not present in advert_description (do not make up rent, utilities, parking, laundry, transit, or renovations).
-    - For missing high-value details listed in missing_rubric_tips, add concise bracketed placeholders like [add monthly rent] or [add utilities included/extra] so the advertiser can fill them in.
+    - For missing high-value details listed in missing_rubric_tips, add concise bracketed placeholders like [add lease term] or [add utilities included/extra] so the advertiser can fill them in.
 11. Return ONLY valid JSON matching the required schema."""
 
 
@@ -485,7 +522,7 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
     shared = bool(payload.get("shared", False))
 
     t_ret0 = time.perf_counter()
-    excerpts = _retrieve_supporting_excerpts(ad_text, shared=shared, top_k=4)
+    excerpts = _retrieve_supporting_excerpts(ad_text, shared=shared, top_k=5)
     pre_score = score_listing(ad_text, compliance_flags_count=0, use_cloudflare=False)
     retrieval_ms = int((time.perf_counter() - t_ret0) * 1000)
 
@@ -526,10 +563,16 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
             url = fallback_url
 
         span = _find_phrase_span(ad_text, phrase, used_spans)
+        law_source = (
+            "Residential Tenancies Act"
+            if item.get("law_source") == "Residential Tenancies Act"
+            else "Ontario Human Rights Code"
+        )
         finding: dict[str, Any] = {
             "phrase": ad_text[span[0]:span[1]] if span else phrase,
             "severity": "subtle" if item.get("severity") == "subtle" else "direct",
-            "ground": str(item.get("ground", "Ontario Human Rights Code")).strip(),
+            "law_source": law_source,
+            "ground": str(item.get("ground", law_source)).strip(),
             "observation": str(item.get("observation", "")).strip(),
             "citation_label": str(
                 item.get("citation_label", "OHRC: Writing a fair rental housing ad (fact sheet)")

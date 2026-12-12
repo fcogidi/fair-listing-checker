@@ -86,9 +86,8 @@ def score_listing(
     """Score rental ad text against the fixed cached rubric.
 
     When ``use_cloudflare`` is True and ``CF_API_KEY`` is configured, uses
-    Cloudflare Clef-flash probabilities for semantic criteria and Clairic-flash
-    for typed rent/market extraction, falling back to local regex rules if
-    Cloudflare is not configured or errors out.
+    Cloudflare Clef-flash probabilities for semantic criteria, falling back to
+    local regex rules if Cloudflare is not configured or errors out.
     """
     rubric = load_rubric()
     sources_by_id = {s["id"]: s for s in rubric["sources"]}
@@ -101,8 +100,7 @@ def score_listing(
         cf_eval = evaluate_with_cloudflare(clean_text)
 
     clef_probs: dict[str, float] = (cf_eval or {}).get("clef_probs") or {}
-    extracted: dict[str, Any] | None = (cf_eval or {}).get("extracted")
-    used_cf = bool(clef_probs or extracted)
+    used_cf = bool(clef_probs)
 
     pillar_totals: dict[str, int] = {p["id"]: 0 for p in rubric["pillars"]}
     criteria_results: list[dict[str, Any]] = []
@@ -118,9 +116,6 @@ def score_listing(
             if cid in clef_probs:
                 confidence = round(clef_probs[cid], 3)
                 passed = clef_probs[cid] >= 0.5
-                # If Clairic explicitly extracted a numeric rent, confirm monthly_rent even on borderline Clef scores.
-                if cid == "monthly_rent" and extracted and isinstance(extracted.get("monthly_rent_cad"), (int, float)):
-                    passed = True
             else:
                 passed = bool(re.search(crit["pattern"], clean_text, flags=re.IGNORECASE))
         elif ctype == "compliance_clear":
@@ -176,7 +171,7 @@ def score_listing(
         "total": total,
         "max_total": rubric["max_total"],
         "band": _score_band(total),
-        "scorer": "cloudflare (clef-flash + clairic-flash)" if used_cf else "local rubric",
+        "scorer": "cloudflare (clef-flash)" if used_cf else "local rubric",
         "pillars": pillars_out,
         "criteria": criteria_results,
         "missing_tips": missing_tips,
@@ -187,8 +182,6 @@ def score_listing(
             "fk_grade": metrics["fk_grade"],
         },
     }
-    if extracted:
-        out["extracted"] = extracted
     if cf_eval and "cf_elapsed_ms" in cf_eval:
         out["cf_elapsed_ms"] = cf_eval["cf_elapsed_ms"]
     return out

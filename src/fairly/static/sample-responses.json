@@ -1,70 +1,101 @@
 {
   "conflict": {
-    "text": "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown\nAvailable May 1 · $2,450/month (water included, hydro extra)\n\nRenovated 850 sq ft corner unit on the 6th floor with stainless steel appliances, dishwasher, private balcony, and 1 underground parking spot. Five-minute walk to the subway, groceries, and cafes.\n\nPlease note: adult building, not suitable for children. Must provide proof of employment — no ODSP or Ontario Works. No pets. First and last month's rent required. Message 555-0142 to book a viewing.",
+    "text": "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown\nAvailable May 1 · $2,450/month (water included, hydro extra)\n\nRenovated 850 sq ft corner unit on the 6th floor with stainless steel appliances, dishwasher, private balcony, and 1 underground parking spot. Five-minute walk to the subway, groceries, and cafes.\n\nPlease note: adult building, not suitable for children. No ODSP or Ontario Works. No pets. First and last month's rent plus $500 damage deposit and 12 post-dated cheques required. Landlord may drop by anytime for inspections. Message 555-0142 to book a viewing.",
     "response": {
       "mode": "cached_demo",
       "provider": "OpenRouter (Single-Pass Grounded RAG)",
       "model": "google/gemini-4-hydrogen",
       "status": "flagged",
-      "elapsed_ms": 11994,
-      "retrieval_ms": 13,
+      "elapsed_ms": 17754,
+      "retrieval_ms": 21,
       "cache_source": "local disk cache",
-      "cached_at": "2026-12-12T18:21:37.856517+00:00",
-      "overall_observation": "This advertisement contains multiple statements that conflict with Ontario Human Rights Code protections, including direct exclusions of families with children and people receiving public assistance, as well as a blanket no-pets rule that does not account for service animals.",
+      "cached_at": "2026-12-12T21:05:06.350999+00:00",
+      "overall_observation": "This advertisement contains multiple direct violations of both the Ontario Human Rights Code (excluding families with children and people receiving ODSP/Ontario Works) and the Residential Tenancies Act (requiring a damage deposit, post-dated cheques, and entry without notice), as well as a blanket 'No pets' rule that conflicts with service animal protections.",
       "findings": [
         {
           "phrase": "adult building, not suitable for children",
           "severity": "direct",
-          "ground": "Family status / Age",
-          "observation": "Stating that a building is for adults only or not suitable for children openly discriminates against families with children.",
-          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
+          "law_source": "Ontario Human Rights Code",
+          "ground": "family status, age",
+          "observation": "Stating that a building is for adults only or not suitable for children openly discriminates against families with children and younger tenants.",
+          "citation_label": "OHRC: Writing a fair rental housing ad",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
           "source_excerpt": "Some housing ads contain statements that openly discriminate: “Adult building” or “Not suitable for children”",
-          "suggested_rewrite": "Remove this phrase and focus on describing the unit's physical features and nearby amenities.",
+          "suggested_rewrite": "Remove this restriction and describe the unit's features instead.",
           "start": 328,
           "end": 369
         },
         {
-          "phrase": "Must provide proof of employment",
+          "phrase": "No ODSP or Ontario Works",
           "severity": "direct",
-          "ground": "Receipt of public assistance / Disability / Age",
-          "observation": "Requiring proof of employment excludes applicants who pay rent using non-employment income such as pensions, student loans, or social assistance.",
-          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
+          "law_source": "Ontario Human Rights Code",
+          "ground": "receipt of public assistance, disability",
+          "observation": "Refusing applicants who receive ODSP or Ontario Works directly discriminates based on receipt of public assistance and disability.",
+          "citation_label": "OHRC: Writing a fair rental housing ad",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
-          "source_excerpt": "Residents don’t have to be working to have money to pay the rent.",
-          "suggested_rewrite": "State that standard rental history, credit checks, and income verification apply equally to all applicants.",
+          "source_excerpt": "Some housing ads contain statements that openly discriminate: “No ODSP”",
+          "suggested_rewrite": "Remove this restriction; all lawful sources of income must be considered.",
           "start": 371,
-          "end": 403
+          "end": 395
         },
         {
-          "phrase": "no ODSP or Ontario Works",
-          "severity": "direct",
-          "ground": "Receipt of public assistance / Disability",
-          "observation": "Explicitly barring applicants who receive ODSP or Ontario Works is direct discrimination based on receipt of public assistance and disability.",
-          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
-          "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
-          "source_excerpt": "You cannot deny a tenant housing because of: receipt of public assistance, like welfare or employment insurance",
-          "suggested_rewrite": "Remove this exclusion; all sources of lawful income should be considered fairly.",
-          "start": 406,
-          "end": 430
-        },
-        {
-          "phrase": "No pets",
+          "phrase": "No pets.",
           "severity": "subtle",
-          "ground": "Disability",
-          "observation": "A blanket no-pets statement can discourage people with disabilities who rely on service animals from applying.",
-          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
+          "law_source": "Ontario Human Rights Code",
+          "ground": "disability (service animals)",
+          "observation": "A blanket 'No pets' statement can discourage people with disabilities who rely on service animals, who cannot be denied housing.",
+          "citation_label": "OHRC: Writing a fair rental housing ad",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
           "source_excerpt": "“No pets” – Under Ontario’s Human Rights Code , persons with disabilities who use service animals (such as guide dogs) can not be denied access to any kind of housing based on a “no pets” rule.",
-          "suggested_rewrite": "State that service animals are always welcome.",
-          "start": 432,
-          "end": 439
+          "suggested_rewrite": "Service animals are always welcome.",
+          "start": 397,
+          "end": 405
+        },
+        {
+          "phrase": "$500 damage deposit",
+          "severity": "direct",
+          "law_source": "Residential Tenancies Act",
+          "ground": "prohibited deposits (RTA ss. 105-106, 134)",
+          "observation": "Damage deposits are illegal in Ontario; landlords may only collect a last month's rent deposit and a refundable key deposit.",
+          "citation_label": "Government of Ontario: Guide to Ontario's standard lease (RTA)",
+          "citation_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+          "source_excerpt": "require the tenant to pay deposits, fees or penalties that are not permitted under the act ( e.g. , damage or pet deposits, interest on rent arrears)",
+          "suggested_rewrite": "Remove the damage deposit requirement and state only that first and last month's rent are required.",
+          "start": 439,
+          "end": 458
+        },
+        {
+          "phrase": "12 post-dated cheques required",
+          "severity": "direct",
+          "law_source": "Residential Tenancies Act",
+          "ground": "prohibited payment method requirement (RTA s. 108)",
+          "observation": "Under RTA s. 108, landlords cannot require prospective or current tenants to provide post-dated cheques.",
+          "citation_label": "Residential Tenancies Act, 2006 (s. 108)",
+          "citation_url": "https://www.ontario.ca/laws/statute/06r17",
+          "source_excerpt": "landlords cannot REQUIRE post-dated cheques, pre-authorized bank debits, or automatic credit card payments from a tenant or prospective tenant.",
+          "suggested_rewrite": "Remove the post-dated cheques requirement.",
+          "start": 463,
+          "end": 493
+        },
+        {
+          "phrase": "Landlord may drop by anytime for inspections.",
+          "severity": "direct",
+          "law_source": "Residential Tenancies Act",
+          "ground": "right of entry (RTA ss. 26-27)",
+          "observation": "Landlords cannot enter a rental unit anytime; outside emergencies or consent, at least 24 hours' written notice is required for entry between 8:00 a.m. and 8:00 p.m.",
+          "citation_label": "LTB Interpretation Guideline 19: The Landlord's Right of Entry",
+          "citation_url": "https://tribunalsontario.ca/documents/ltb/Interpretation%20Guidelines/19%20-%20The%20Landlords%20Right%20of%20Entry%20into%20a%20Rental%20Unit.html",
+          "source_excerpt": "outside emergencies or consent at time of entry, landlords must give at least 24 hours' written notice for entry between 8:00 a.m. and 8:00 p.m.",
+          "suggested_rewrite": "Entry follows Ontario's 24-hour written notice rules.",
+          "start": 495,
+          "end": 540
         }
       ],
       "original_score": {
         "total": 79,
         "max_total": 100,
         "band": "Good",
+        "scorer": "cloudflare (clef-flash)",
         "pillars": [
           {
             "id": "clarity_completeness",
@@ -107,7 +138,8 @@
             "max_points": 7,
             "tip": "Include bedroom/bathroom count, unit type, or approximate square footage.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.938
           },
           {
             "id": "availability_lease",
@@ -118,7 +150,8 @@
             "max_points": 6,
             "tip": "State the lease term clearly (for example, 12-month lease, then month-to-month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.123
           },
           {
             "id": "neighbourhood",
@@ -129,7 +162,8 @@
             "max_points": 6,
             "tip": "Name the general neighbourhood or major intersection.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.855
           },
           {
             "id": "unit_features",
@@ -140,7 +174,8 @@
             "max_points": 6,
             "tip": "Highlight tangible physical features of the unit (natural light, updated kitchen, balcony, layout).",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.971
           },
           {
             "id": "monthly_rent",
@@ -151,7 +186,8 @@
             "max_points": 15,
             "tip": "State the total monthly rent upfront (for example, $2,200/month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.977
           },
           {
             "id": "utilities",
@@ -162,7 +198,8 @@
             "max_points": 10,
             "tip": "Clarify which utilities (heat, water, hydro) are included or paid separately.",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.93
           },
           {
             "id": "plain_language",
@@ -217,7 +254,8 @@
             "max_points": 5,
             "tip": "Tell prospective tenants how to book a viewing and what standard screening applies to everyone.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.946
           },
           {
             "id": "accessibility_service_animals",
@@ -228,7 +266,8 @@
             "max_points": 5,
             "tip": "Note physical access details (step-free, elevator, stairs) and/or state that service animals are welcome.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.026
           },
           {
             "id": "amenities",
@@ -239,7 +278,8 @@
             "max_points": 8,
             "tip": "List high-value day-to-day amenities such as laundry, parking, storage, or air conditioning.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.831
           },
           {
             "id": "nearby_highlights",
@@ -250,7 +290,8 @@
             "max_points": 7,
             "tip": "Note nearby transit routes, parks, grocery stores, schools, or community services.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.929
           }
         ],
         "missing_tips": [
@@ -260,16 +301,18 @@
         ],
         "placeholders_remaining": [],
         "readability": {
-          "words": 80,
-          "avg_sentence_words": 8.9,
-          "fk_grade": 6.6
-        }
+          "words": 90,
+          "avg_sentence_words": 9.0,
+          "fk_grade": 6.7
+        },
+        "cf_elapsed_ms": 771
       },
-      "suggested_copy": "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown. Available May 1 for $2,450/month (water included, hydro extra) [add lease term, e.g., 12-month lease]. This renovated 850 sq ft corner unit on the 6th floor features stainless steel appliances, a dishwasher, a private balcony, and 1 underground parking spot [add physical access details, e.g., elevator or step-free access]. Conveniently located a five-minute walk to the subway, groceries, and cafes. Service animals are always welcome. All applicants are welcome and will be screened fairly using standard rental history, credit, and income verification. First and last month's rent required. Message 555-0142 to book a viewing.",
+      "suggested_copy": "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown\nAvailable May 1 · $2,450/month (water included, hydro extra) · [add lease term, e.g., 12-month lease, then month-to-month]\n\nRenovated 850 sq ft corner unit on the 6th floor with stainless steel appliances, dishwasher, private balcony, and 1 underground parking spot. [add physical access details, e.g., elevator/step-free access]. Five-minute walk to the subway, groceries, and cafes.\n\nService animals are always welcome. First and last month's rent required. Entry follows Ontario's 24-hour written notice rules. Message 555-0142 to book a viewing.",
       "suggested_score": {
         "total": 94,
         "max_total": 100,
         "band": "Strong",
+        "scorer": "cloudflare (clef-flash)",
         "pillars": [
           {
             "id": "clarity_completeness",
@@ -312,7 +355,8 @@
             "max_points": 7,
             "tip": "Include bedroom/bathroom count, unit type, or approximate square footage.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.942
           },
           {
             "id": "availability_lease",
@@ -323,7 +367,8 @@
             "max_points": 6,
             "tip": "State the lease term clearly (for example, 12-month lease, then month-to-month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.025
           },
           {
             "id": "neighbourhood",
@@ -334,7 +379,8 @@
             "max_points": 6,
             "tip": "Name the general neighbourhood or major intersection.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.849
           },
           {
             "id": "unit_features",
@@ -345,7 +391,8 @@
             "max_points": 6,
             "tip": "Highlight tangible physical features of the unit (natural light, updated kitchen, balcony, layout).",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.972
           },
           {
             "id": "monthly_rent",
@@ -356,7 +403,8 @@
             "max_points": 15,
             "tip": "State the total monthly rent upfront (for example, $2,200/month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.972
           },
           {
             "id": "utilities",
@@ -367,7 +415,8 @@
             "max_points": 10,
             "tip": "Clarify which utilities (heat, water, hydro) are included or paid separately.",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.948
           },
           {
             "id": "plain_language",
@@ -422,7 +471,8 @@
             "max_points": 5,
             "tip": "Tell prospective tenants how to book a viewing and what standard screening applies to everyone.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.959
           },
           {
             "id": "accessibility_service_animals",
@@ -433,7 +483,8 @@
             "max_points": 5,
             "tip": "Note physical access details (step-free, elevator, stairs) and/or state that service animals are welcome.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.95
           },
           {
             "id": "amenities",
@@ -444,7 +495,8 @@
             "max_points": 8,
             "tip": "List high-value day-to-day amenities such as laundry, parking, storage, or air conditioning.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.877
           },
           {
             "id": "nearby_highlights",
@@ -455,21 +507,23 @@
             "max_points": 7,
             "tip": "Note nearby transit routes, parks, grocery stores, schools, or community services.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.943
           }
         ],
         "missing_tips": [
           "State the lease term clearly (for example, 12-month lease, then month-to-month)."
         ],
         "placeholders_remaining": [
-          "[add lease term, e.g., 12-month lease]",
-          "[add physical access details, e.g., elevator or step-free access]"
+          "[add lease term, e.g., 12-month lease, then month-to-month]",
+          "[add physical access details, e.g., elevator/step-free access]"
         ],
         "readability": {
-          "words": 89,
-          "avg_sentence_words": 11.1,
-          "fk_grade": 8.8
-        }
+          "words": 72,
+          "avg_sentence_words": 9.0,
+          "fk_grade": 7.7
+        },
+        "cf_elapsed_ms": 821
       },
       "score_delta": 15,
       "rubric_sources": [
@@ -510,6 +564,10 @@
         {
           "title": "OHRC Policy Chapter VI: The duty to accommodate",
           "url": "https://www.ohrc.on.ca/en/policy-human-rights-and-rental-housing/vi-duty-accommodate"
+        },
+        {
+          "title": "Government of Ontario: Guide to Ontario's standard lease (RTA)",
+          "url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
         }
       ]
     }
@@ -521,32 +579,34 @@
       "provider": "OpenRouter (Single-Pass Grounded RAG)",
       "model": "google/gemini-4-hydrogen",
       "status": "flagged",
-      "elapsed_ms": 14010,
-      "retrieval_ms": 20,
+      "elapsed_ms": 19445,
+      "retrieval_ms": 16,
       "cache_source": "local disk cache",
-      "cached_at": "2026-12-12T18:21:37.856517+00:00",
-      "overall_observation": "The advertisement contains both subtle and direct statements that conflict with Ontario Human Rights Code guidance, including tenant-type preferences, a soundproofing remark, a targeted guarantor rule, and an illegal rent-to-income ratio.",
+      "cached_at": "2026-12-12T21:05:06.350999+00:00",
+      "overall_observation": "This ad contains four Ontario Human Rights Code issues: two subtle preferences regarding ideal tenants and soundproofing, and two direct violations regarding selective guarantor requirements and a 30% rent-to-income ratio.",
       "findings": [
         {
           "phrase": "Ideal for a single professional or quiet couple.",
           "severity": "subtle",
-          "ground": "Marital status, family status, receipt of public assistance",
-          "observation": "Describing an ideal tenant type can discourage families with children, people on public assistance, or other qualified applicants from applying.",
-          "citation_label": "OHRC Writing a fair rental housing ad fact sheet",
+          "law_source": "Ontario Human Rights Code",
+          "ground": "Marital status, family status, and receipt of public assistance",
+          "observation": "Describing an ideal tenant type can discourage families, single parents, or people not working from applying, even if they can afford the rent.",
+          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
           "source_excerpt": "These statements suggest that the landlord prefers some people over others based on the Code grounds listed above. These ads discourage good tenants from applying, because they think they won’t be treated fairly.",
-          "suggested_rewrite": "Remove the preference for a single professional or quiet couple and focus on describing the unit's features and nearby amenities.",
+          "suggested_rewrite": "Remove this sentence and focus on describing the unit's features, size, and nearby amenities.",
           "start": 313,
           "end": 361
         },
         {
           "phrase": "Building is not soundproof.",
           "severity": "subtle",
+          "law_source": "Ontario Human Rights Code",
           "ground": "Family status",
-          "observation": "Mentioning that the building is not soundproof may signal a bias against families with children.",
-          "citation_label": "OHRC Writing a fair rental housing ad fact sheet",
+          "observation": "Stating that a building is not soundproof may signal bias against families with children.",
+          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
-          "source_excerpt": "Other common statements that might discriminate are: “Not soundproof” – may indicate bias against families with children",
+          "source_excerpt": "“Not soundproof” – may indicate bias against families with children",
           "suggested_rewrite": "Remove this statement from the listing.",
           "start": 362,
           "end": 389
@@ -554,24 +614,26 @@
         {
           "phrase": "Guarantor required for students and newcomers.",
           "severity": "direct",
-          "ground": "Age, citizenship, place of origin, receipt of public assistance",
-          "observation": "Requiring a guarantor only for specific groups such as students and newcomers is discriminatory; guarantor requirements must apply equally to all applicants.",
-          "citation_label": "OHRC Writing a fair rental housing ad fact sheet",
+          "law_source": "Ontario Human Rights Code",
+          "ground": "Citizenship, place of origin, and age",
+          "observation": "Landlords may only ask for a guarantor if the exact same requirement applies to all prospective tenants, not just newcomers or students.",
+          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
           "source_excerpt": "A “guarantor” to sign the lease – but only if you have the same requirements for all tenants. Don’t just ask some people, such as recent immigrants, young people or people on social assistance.",
-          "suggested_rewrite": "State that standard rental application and screening requirements apply equally to all applicants.",
+          "suggested_rewrite": "Remove the selective requirement, or state that standard application requirements apply equally to all applicants.",
           "start": 390,
           "end": 436
         },
         {
           "phrase": "Rent must not exceed 30% of income.",
           "severity": "direct",
-          "ground": "Receipt of public assistance",
-          "observation": "Applying a 30% rent-to-income ratio cut-off is illegal in Ontario unless the unit is subsidized housing.",
-          "citation_label": "OHRC Writing a fair rental housing ad fact sheet",
+          "law_source": "Ontario Human Rights Code",
+          "ground": "Receipt of public assistance and income",
+          "observation": "Applying a rent-to-income ratio such as a 30% cut-off rule is illegal in Ontario outside of subsidized housing.",
+          "citation_label": "OHRC Writing a Fair Rental Housing Ad Fact Sheet",
           "citation_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
           "source_excerpt": "Unless you are providing subsidized housing, it is illegal to apply a rent-to-income ratio, such as a 30% cut-off rule.",
-          "suggested_rewrite": "Remove the 30% income rule and allow applicants to demonstrate ability to pay through rental history, credit references, or income information.",
+          "suggested_rewrite": "Remove the 30% income cut-off rule and state that standard references and credit checks are used.",
           "start": 437,
           "end": 472
         }
@@ -580,6 +642,7 @@
         "total": 79,
         "max_total": 100,
         "band": "Good",
+        "scorer": "cloudflare (clef-flash)",
         "pillars": [
           {
             "id": "clarity_completeness",
@@ -622,7 +685,8 @@
             "max_points": 7,
             "tip": "Include bedroom/bathroom count, unit type, or approximate square footage.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.864
           },
           {
             "id": "availability_lease",
@@ -633,7 +697,8 @@
             "max_points": 6,
             "tip": "State the lease term clearly (for example, 12-month lease, then month-to-month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.022
           },
           {
             "id": "neighbourhood",
@@ -644,7 +709,8 @@
             "max_points": 6,
             "tip": "Name the general neighbourhood or major intersection.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.897
           },
           {
             "id": "unit_features",
@@ -655,7 +721,8 @@
             "max_points": 6,
             "tip": "Highlight tangible physical features of the unit (natural light, updated kitchen, balcony, layout).",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.955
           },
           {
             "id": "monthly_rent",
@@ -666,7 +733,8 @@
             "max_points": 15,
             "tip": "State the total monthly rent upfront (for example, $2,200/month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.979
           },
           {
             "id": "utilities",
@@ -677,7 +745,8 @@
             "max_points": 10,
             "tip": "Clarify which utilities (heat, water, hydro) are included or paid separately.",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.956
           },
           {
             "id": "plain_language",
@@ -732,7 +801,8 @@
             "max_points": 5,
             "tip": "Tell prospective tenants how to book a viewing and what standard screening applies to everyone.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.904
           },
           {
             "id": "accessibility_service_animals",
@@ -743,7 +813,8 @@
             "max_points": 5,
             "tip": "Note physical access details (step-free, elevator, stairs) and/or state that service animals are welcome.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.077
           },
           {
             "id": "amenities",
@@ -754,7 +825,8 @@
             "max_points": 8,
             "tip": "List high-value day-to-day amenities such as laundry, parking, storage, or air conditioning.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.867
           },
           {
             "id": "nearby_highlights",
@@ -765,7 +837,8 @@
             "max_points": 7,
             "tip": "Note nearby transit routes, parks, grocery stores, schools, or community services.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.95
           }
         ],
         "missing_tips": [
@@ -778,13 +851,15 @@
           "words": 76,
           "avg_sentence_words": 8.4,
           "fk_grade": 6.8
-        }
+        },
+        "cf_elapsed_ms": 735
       },
-      "suggested_copy": "Bright 1-Bedroom Lower-Level Suite — 48 Fictional Oak St, North York. Available June 1 for $1,750/month including heat and water. [add lease term, e.g., 12-month lease, then month-to-month]. This freshly painted basement apartment features a private side entrance, updated kitchen cabinets, a full 4-piece bath, and shared laundry on site. [add physical access details, e.g., stairs to private side entrance]. Service animals are always welcome. Conveniently located a short walk from Finch Station, parks, and the library. Standard rental application and screening requirements apply equally to all applicants. Call 555-0188 for details.",
+      "suggested_copy": "Bright 1-Bedroom Lower-Level Suite — 48 Fictional Oak St, North York\n\nAvailable June 1 for $1,750/month, including heat and water. [add lease term, e.g., 12-month lease, then month-to-month].\n\nThis freshly painted basement apartment features a private side entrance, updated kitchen cabinets, a full 4-piece bath, and shared laundry on site. It is a short walk to Finch Station, parks, and the library. [add physical access details, e.g., stairs to lower-level entrance; service animals are welcome].\n\nStandard rental applications, references, and credit checks are welcome. Call 555-0188 for details.",
       "suggested_score": {
-        "total": 94,
+        "total": 89,
         "max_total": 100,
         "band": "Strong",
+        "scorer": "cloudflare (clef-flash)",
         "pillars": [
           {
             "id": "clarity_completeness",
@@ -807,7 +882,7 @@
           {
             "id": "trust_transparency",
             "label": "Trust and transparency",
-            "score": 20,
+            "score": 15,
             "max": 20
           },
           {
@@ -827,7 +902,8 @@
             "max_points": 7,
             "tip": "Include bedroom/bathroom count, unit type, or approximate square footage.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.876
           },
           {
             "id": "availability_lease",
@@ -838,7 +914,8 @@
             "max_points": 6,
             "tip": "State the lease term clearly (for example, 12-month lease, then month-to-month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.023
           },
           {
             "id": "neighbourhood",
@@ -849,7 +926,8 @@
             "max_points": 6,
             "tip": "Name the general neighbourhood or major intersection.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.887
           },
           {
             "id": "unit_features",
@@ -860,7 +938,8 @@
             "max_points": 6,
             "tip": "Highlight tangible physical features of the unit (natural light, updated kitchen, balcony, layout).",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.952
           },
           {
             "id": "monthly_rent",
@@ -871,7 +950,8 @@
             "max_points": 15,
             "tip": "State the total monthly rent upfront (for example, $2,200/month).",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.979
           },
           {
             "id": "utilities",
@@ -882,7 +962,8 @@
             "max_points": 10,
             "tip": "Clarify which utilities (heat, water, hydro) are included or paid separately.",
             "source_name": "Government of Ontario: Guide to Ontario's standard lease",
-            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+            "source_url": "https://www.ontario.ca/page/guide-ontarios-standard-lease",
+            "confidence": 0.96
           },
           {
             "id": "plain_language",
@@ -937,18 +1018,20 @@
             "max_points": 5,
             "tip": "Tell prospective tenants how to book a viewing and what standard screening applies to everyone.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.875
           },
           {
             "id": "accessibility_service_animals",
             "pillar": "trust_transparency",
             "label": "Accessibility or service-animal clarity noted",
-            "passed": true,
-            "points": 5,
+            "passed": false,
+            "points": 0,
             "max_points": 5,
             "tip": "Note physical access details (step-free, elevator, stairs) and/or state that service animals are welcome.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.066
           },
           {
             "id": "amenities",
@@ -959,7 +1042,8 @@
             "max_points": 8,
             "tip": "List high-value day-to-day amenities such as laundry, parking, storage, or air conditioning.",
             "source_name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
-            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+            "source_url": "https://www.secondnature.com/blog/rental-listing-description-examples-template",
+            "confidence": 0.9
           },
           {
             "id": "nearby_highlights",
@@ -970,23 +1054,26 @@
             "max_points": 7,
             "tip": "Note nearby transit routes, parks, grocery stores, schools, or community services.",
             "source_name": "OHRC: Writing a fair rental housing ad (fact sheet)",
-            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+            "source_url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+            "confidence": 0.954
           }
         ],
         "missing_tips": [
-          "State the lease term clearly (for example, 12-month lease, then month-to-month)."
+          "State the lease term clearly (for example, 12-month lease, then month-to-month).",
+          "Note physical access details (step-free, elevator, stairs) and/or state that service animals are welcome."
         ],
         "placeholders_remaining": [
           "[add lease term, e.g., 12-month lease, then month-to-month]",
-          "[add physical access details, e.g., stairs to private side entrance]"
+          "[add physical access details, e.g., stairs to lower-level entrance; service animals are welcome]"
         ],
         "readability": {
-          "words": 75,
-          "avg_sentence_words": 10.7,
-          "fk_grade": 8.9
-        }
+          "words": 68,
+          "avg_sentence_words": 11.3,
+          "fk_grade": 7.5
+        },
+        "cf_elapsed_ms": 665
       },
-      "score_delta": 15,
+      "score_delta": 10,
       "rubric_sources": [
         {
           "id": "ohrc_factsheet",
@@ -1036,16 +1123,17 @@
       "provider": "OpenRouter (Single-Pass Grounded RAG)",
       "model": "google/gemini-4-hydrogen",
       "status": "pass",
-      "elapsed_ms": 6696,
-      "retrieval_ms": 21,
+      "elapsed_ms": 5479,
+      "retrieval_ms": 25,
       "cache_source": "local disk cache",
-      "cached_at": "2026-12-12T18:21:37.856517+00:00",
-      "overall_observation": "This advertisement complies with Ontario Human Rights Commission guidance by focusing on the unit, building features, and nearby amenities rather than describing an ideal tenant. It also explicitly welcomes service animals and outlines a consistent, non-discriminatory screening process.",
+      "cached_at": "2026-12-12T21:05:06.350999+00:00",
+      "overall_observation": "This advertisement complies with both the Ontario Human Rights Code and the Residential Tenancies Act. It describes the unit and nearby amenities neutrally, welcomes service animals, and outlines a consistent, lawful screening process.",
       "findings": [],
       "original_score": {
         "total": 100,
         "max_total": 100,
         "band": "Strong",
+        "scorer": "local rubric",
         "pillars": [
           {
             "id": "clarity_completeness",
@@ -1242,11 +1330,12 @@
           "fk_grade": 8.1
         }
       },
-      "suggested_copy": "Sunny 2-Bedroom Apartment — 210 Sample Birch Rd, East York. Available May 1 for $2,350/month, including heat and water (hydro extra). This well-maintained 2-bedroom, 1-bath suite is located in a quiet 6-unit low-rise with a step-free ground-floor entrance, an updated kitchen, in-suite laundry, and 1 assigned parking spot. The lease term is 12 months, converting to month-to-month thereafter, and the building is two blocks from TTC bus routes, elementary schools, and local shops. Service animals are always welcome. All applicants are reviewed consistently using rental references, credit history, and confirmation of ability to cover rent. Contact 555-0195 to schedule a visit.",
+      "suggested_copy": "Sunny 2-Bedroom Apartment — 210 Sample Birch Rd, East York\nAvailable May 1 · $2,350/month (heat and water included; hydro extra)\n\nWell-maintained 2-bedroom, 1-bath suite in a quiet 6-unit low-rise featuring a step-free ground-floor entrance, updated kitchen, in-suite laundry, and 1 assigned parking spot. Offered on a 12-month lease, continuing month-to-month thereafter. Located two blocks from TTC bus routes, elementary schools, and local shops.\n\nService animals are always welcome. All applicants are reviewed consistently using rental references, credit history, and confirmation of ability to cover rent. Contact 555-0195 to schedule a viewing.",
       "suggested_score": {
         "total": 100,
         "max_total": 100,
         "band": "Strong",
+        "scorer": "local rubric",
         "pillars": [
           {
             "id": "clarity_completeness",
@@ -1438,9 +1527,9 @@
         "missing_tips": [],
         "placeholders_remaining": [],
         "readability": {
-          "words": 102,
-          "avg_sentence_words": 14.6,
-          "fk_grade": 9.2
+          "words": 92,
+          "avg_sentence_words": 11.5,
+          "fk_grade": 8.8
         }
       },
       "score_delta": 0,

@@ -9,7 +9,7 @@ Built at the TPL AI for Digital Rights Hackathon on Saturday, December 12, 2026,
 ## How the review works
 
 1. **Paste ad.** Paste a made-up rental listing (up to 2,000 characters) or load one of the three fictional sample drafts.
-2. **Flagged & cited.** `src/fairly/ontario_law_agent.py` retrieves locally cached OHRC rental housing documents (`ontario_law_cache.json`), flags conflicting wording with official citations, scores the ad against a fixed 100-point rubric (`listing_rubric.json`, optionally powered by Cloudflare Clef-flash and Clairic-flash), and suggests a compliant rewrite with a before/after score.
+2. **Flagged & cited.** `src/fairly/ontario_law_agent.py` retrieves 7 locally cached official Ontario sources (5 OHRC / Human Rights Code pages + Ontario Standard Lease Guide + LTB Entry Guideline 19), flags conflicting wording with citations, scores the ad against a fixed 100-point rubric (`listing_rubric.json`, optionally powered by Cloudflare Clef-flash), and suggests a compliant rewrite with a before/after score.
 3. **Revise & copy.** Edit flagged wording, re-check until clean, and copy the updated listing.
 
 If the model or network is unavailable, the page runs a local phrase check built from the OHRC fact sheet examples and labels the result as a quick offline check.
@@ -58,7 +58,7 @@ fairly/
         ├── ontario_law_agent.py   # single-pass grounded OHRC reviewer + rewrite
         ├── ontario_law_cache.json # pre-cached official OHRC housing pages
         ├── scoring.py             # fixed 100-point rubric scorer
-        ├── cloudflare_scoring.py  # optional Clef-flash + Clairic-flash semantic scorer
+        ├── cloudflare_scoring.py  # optional Clef-flash semantic scorer
         ├── listing_rubric.json    # cached 5-dimension listing rubric
         └── static/
             ├── index.html         # landing page (Grace)
