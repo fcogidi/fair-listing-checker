@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listwise: check if your listing is compliant and competitive</title>
+<meta name="description" content="Paste a listing and get a legal verdict under Ontario law, a quality score and the exact lines to fix. Informational checks, not legal advice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0}
+a{color:#10272D}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3CB6D3;outline-offset:2px}
+@media (max-width:700px){h1{font-size:44px !important}h2{font-size:34px !important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div style="width:100%;background:#F6F8F9;color:#10272D;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55">
+
+<!-- NAV -->
+<div style="max-width:1200px;margin:0 auto;padding:22px 32px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
+<span style="display:flex;align-items:center;gap:10px;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:22px">
+<svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1C5663"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#3CB6D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Listwise</span>
+<div style="display:flex;flex-wrap:wrap;align-items:center;gap:28px;font-size:15px;font-weight:500">
+<a href="#how" style="text-decoration:none">How it works</a>
+<a href="#how" style="text-decoration:none">What we evaluate</a>
+<a href="home.html" style="background:#1C5663;color:#fff;text-decoration:none;padding:11px 22px;border-radius:999px;font-weight:600">Check a listing</a>
+</div>
+</div>
+
+<!-- HERO -->
+<div style="max-width:1200px;margin:0 auto;padding:48px 32px 88px;box-sizing:border-box;display:flex;flex-direction:column;gap:56px">
+<div style="max-width:860px;display:flex;flex-direction:column;gap:24px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#1C5663;letter-spacing:0.08em">ONTARIO LISTING CHECKER</div>
+<h1 style="margin:0;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:72px;line-height:1.0;letter-spacing:-0.03em">Check if it’s compliant. <span style="background:#FFF6DB;padding:0 10px">Check if it’s competitive.</span></h1>
+<p style="margin:0;font-size:20px;color:#3F5559;max-width:640px">Rentals, jobs, home sales, products. Paste a link or the text and get a legal verdict, a quality score and the exact lines to fix.</p>
+<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center">
+<a href="home.html" style="background:#1C5663;color:#fff;text-decoration:none;font-weight:600;padding:16px 30px;border-radius:999px;font-size:17px">Check my listing</a>
+<span style="font-size:14px;color:#4B6368">Not legal advice. Informational checks only.</span>
+</div>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+<div style="flex:1.4 1 520px;min-width:0;background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:28px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;box-shadow:0 16px 40px rgba(14,17,22,0.07)">
+<div style="display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:13px;color:#4B6368"><span>listing.txt</span><span>2-bed rental, Toronto</span></div>
+<div style="font-size:19px;line-height:2.1;color:#1E2530">
+<button type="button" class="issue" data-issue="a" style="font-size:19px;line-height:1.5;border:0;background:#FFEFC2;color:#7A4A00;padding:2px 8px;border-radius:6px;box-shadow:none;min-height:34px">2 BED</button><span style="white-space:pre-wrap"> in Toronto, $2,400/mo. Bright </span><button type="button" class="issue" data-issue="a" style="font-size:19px;line-height:1.5;border:0;background:#FFEFC2;color:#7A4A00;padding:2px 8px;border-radius:6px;box-shadow:none;min-height:34px">1 bedroom + den</button><span style="white-space:pre-wrap"> near the subway. </span><button type="button" class="issue" data-issue="c" style="font-size:19px;line-height:1.5;border:0;background:#FDE3E0;color:#A1261B;padding:2px 8px;border-radius:6px;box-shadow:0 0 0 2px #10272D;min-height:34px">Adults only, no kids.</button><span style="white-space:pre-wrap"> First and last month plus </span><button type="button" class="issue" data-issue="d" style="font-size:19px;line-height:1.5;border:0;background:#FDE3E0;color:#A1261B;padding:2px 8px;border-radius:6px;box-shadow:none;min-height:34px">$500 damage deposit.</button><span style="white-space:pre-wrap"> Parking available.</span>
+</div>
+<div style="border-top:1px solid #E1EAEC;padding-top:16px;display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span id="d-tag" style="background:#FDE3E0;color:#A1261B;font-weight:600;font-size:12px;padding:3px 9px;border-radius:6px">Fix</span><span id="d-rule" style="font-size:13px;color:#4B6368;font-weight:600">Ontario Human Rights Code</span></div>
+<div id="d-what" style="font-weight:600">“Adults only, no kids” excludes families with children.</div>
+<div style="font-size:15px;color:#3F5559">Suggested fix: <span id="d-fix">Remove the phrase and describe the unit instead.</span></div>
+<div style="font-size:13px;color:#4B6368">Click a highlight to see why it was flagged.</div>
+</div>
+</div>
+<div style="flex:1 1 340px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:6px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#4B6368">1 / LAW</div>
+<div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;color:#A1261B">Not compliant: 2 issues</div>
+<div style="font-size:15px;color:#3F5559">Human Rights Code and Residential Tenancies Act.</div>
+</div>
+<div style="background:#1C5663;color:#fff;border-radius:20px;padding:22px;display:flex;align-items:center;gap:20px">
+<div style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:76px;line-height:1">72</div>
+<div><div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#CDECF3">2 / SCORE</div><div style="font-size:15px;color:#E8F6FA">Strong location copy. Pricing and clarity hold it back.</div></div>
+</div>
+<div style="background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:6px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#4B6368">SAMPLE RESULT</div>
+<div style="font-size:15px;color:#3F5559">Illustrative only. Real results cite the rule behind each flag.</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- HOW IT WORKS -->
+<div id="how" style="background:#fff;border-top:1px solid #D3E0E3;border-bottom:1px solid #D3E0E3">
+<div style="max-width:1200px;margin:0 auto;padding:88px 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:64px">
+
+<div style="max-width:760px;display:flex;flex-direction:column;gap:14px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#1C5663;letter-spacing:0.08em">HOW IT WORKS</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:48px;line-height:1.05;letter-spacing:-0.02em">From paste to publish-ready in four steps</h2>
+<p style="margin:0;font-size:18px;color:#3F5559">Here is what happens to your listing, and exactly what the verdict and the score are built from.</p>
+</div>
+
+<!-- stepper -->
+<div style="display:flex;flex-wrap:wrap;gap:28px">
+<div style="flex:1 1 240px;min-width:0;border-top:3px solid #10272D;padding-top:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:14px;background:#E3F4F8;color:#1C5663;align-self:flex-start;padding:2px 9px;border-radius:6px">STEP 1</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px">Add your listing</h3>
+<p style="margin:0;color:#3F5559">Paste a URL or the raw text. We work out the type: rental, job, home sale, product or general ad.</p>
+</div>
+<div style="flex:1 1 240px;min-width:0;border-top:3px solid #10272D;padding-top:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:14px;background:#E3F4F8;color:#1C5663;align-self:flex-start;padding:2px 9px;border-radius:6px">STEP 2</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px">We pull out the facts</h3>
+<p style="margin:0;color:#3F5559">Price, size, fees, requirements and wording are read from the headline, description and fine print.</p>
+</div>
+<div style="flex:1 1 240px;min-width:0;border-top:3px solid #10272D;padding-top:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:14px;background:#E3F4F8;color:#1C5663;align-self:flex-start;padding:2px 9px;border-radius:6px">STEP 3</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px">Four evaluations run</h3>
+<p style="margin:0;color:#3F5559">Three decide the legal verdict. One decides the score. Each flag points to the exact line it came from.</p>
+</div>
+<div style="flex:1 1 240px;min-width:0;border-top:3px solid #10272D;padding-top:18px;display:flex;flex-direction:column;gap:10px">
+<span style="font-family:'JetBrains Mono',monospace;font-size:14px;background:#E3F4F8;color:#1C5663;align-self:flex-start;padding:2px 9px;border-radius:6px">STEP 4</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px">Fix, re-check, post</h3>
+<p style="margin:0;color:#3F5559">Apply the suggested rewrites and run it again until the verdict is clear and the score is where you want it.</p>
+</div>
+</div>
+
+<!-- two outputs -->
+<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:stretch">
+
+<div style="flex:1 1 480px;min-width:0;background:#F6F8F9;border:1px solid #D3E0E3;border-radius:24px;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#4B6368">OUTPUT 1</span><h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.15">The legal verdict</h3><p style="margin:0;color:#3F5559">Built from three evaluations. The worst finding sets the verdict.</p></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;gap:14px"><span style="flex:none;font-family:'JetBrains Mono',monospace;font-size:13px;background:#1C5663;color:#fff;border-radius:6px;padding:2px 8px;height:fit-content">A</span><div><div style="font-weight:600">Ontario law</div><div style="font-size:15px;color:#3F5559">Tenancy, employment and consumer rules for your listing type: deposits, pay disclosure, pricing claims.</div></div></div>
+<div style="display:flex;gap:14px"><span style="flex:none;font-family:'JetBrains Mono',monospace;font-size:13px;background:#1C5663;color:#fff;border-radius:6px;padding:2px 8px;height:fit-content">B</span><div><div style="font-weight:600">Discrimination</div><div style="font-size:15px;color:#3F5559">Wording that excludes people on grounds the Human Rights Code protects, like family status or age.</div></div></div>
+<div style="display:flex;gap:14px"><span style="flex:none;font-family:'JetBrains Mono',monospace;font-size:13px;background:#1C5663;color:#fff;border-radius:6px;padding:2px 8px;height:fit-content">C</span><div><div style="font-weight:600">Ad vs. actual details</div><div style="font-size:15px;color:#3F5559">Headline, price, size, fees and fine print compared for contradictions.</div></div></div>
+</div>
+<div style="height:1px;background:#D3E0E3"></div>
+<div style="display:flex;flex-direction:column;gap:10px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#4B6368">HOW THE VERDICT IS DECIDED</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="background:#FDE3E0;color:#A1261B;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px">Any likely violation</span><span aria-hidden="true">→</span><span style="font-weight:600">Not compliant</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="background:#FFEFC2;color:#7A4A00;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px">Only warnings</span><span aria-hidden="true">→</span><span style="font-weight:600">Needs review</span></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><span style="background:#DDF3E1;color:#14602A;font-weight:600;font-size:14px;padding:6px 12px;border-radius:999px">No findings</span><span aria-hidden="true">→</span><span style="font-weight:600">Clear</span></div>
+</div>
+</div>
+
+<div style="flex:1 1 480px;min-width:0;background:#F6F8F9;border:1px solid #D3E0E3;border-radius:24px;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:#4B6368">OUTPUT 2</span><h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:30px;line-height:1.15">The listing score</h3><p style="margin:0;color:#3F5559">Built from the fourth evaluation: expert advice and market demand for your listing type. Five parts add up to 100.</p></div>
+<div style="display:flex;flex-direction:column;gap:16px">
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><span style="font-weight:600">Clarity and completeness</span><span style="font-family:'JetBrains Mono',monospace;font-size:14px">17 / 25</span></div>
+<div style="height:10px;background:#E1EAEC;border-radius:6px;overflow:hidden"><div style="height:10px;background:#3CB6D3;border-radius:6px;width:68%"></div></div>
+<div style="font-size:14px;color:#4B6368">Is every key fact present and easy to find?</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><span style="font-weight:600">Pricing vs. market</span><span style="font-family:'JetBrains Mono',monospace;font-size:14px">20 / 25</span></div>
+<div style="height:10px;background:#E1EAEC;border-radius:6px;overflow:hidden"><div style="height:10px;background:#3CB6D3;border-radius:6px;width:80%"></div></div>
+<div style="font-size:14px;color:#4B6368">How the price compares with similar listings nearby.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><span style="font-weight:600">Presentation</span><span style="font-family:'JetBrains Mono',monospace;font-size:14px">11 / 15</span></div>
+<div style="height:10px;background:#E1EAEC;border-radius:6px;overflow:hidden"><div style="height:10px;background:#3CB6D3;border-radius:6px;width:73%"></div></div>
+<div style="font-size:14px;color:#4B6368">Structure, tone and detail, judged against expert advice.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><span style="font-weight:600">Trust and transparency</span><span style="font-family:'JetBrains Mono',monospace;font-size:14px">12 / 20</span></div>
+<div style="height:10px;background:#E1EAEC;border-radius:6px;overflow:hidden"><div style="height:10px;background:#3CB6D3;border-radius:6px;width:60%"></div></div>
+<div style="font-size:14px;color:#4B6368">Clear fees and terms, no vague or unsupported claims.</div>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:6px">
+<div style="display:flex;justify-content:space-between;gap:12px;font-size:15px"><span style="font-weight:600">Demand fit</span><span style="font-family:'JetBrains Mono',monospace;font-size:14px">12 / 15</span></div>
+<div style="height:10px;background:#E1EAEC;border-radius:6px;overflow:hidden"><div style="height:10px;background:#3CB6D3;border-radius:6px;width:80%"></div></div>
+<div style="font-size:14px;color:#4B6368">Does it mention what people in your market search for?</div>
+</div>
+
+</div>
+<div style="height:1px;background:#D3E0E3"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span style="font-size:15px;color:#3F5559">Sample listing total. Weights vary by listing type.</span><span style="background:#1C5663;color:#fff;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:26px;padding:4px 14px;border-radius:10px">72 / 100</span></div>
+</div>
+</div>
+
+</div>
+</div>
+
+<!-- AUDIENCE -->
+<div style="max-width:1200px;margin:0 auto;padding:88px 32px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:40px">
+<div style="max-width:760px;display:flex;flex-direction:column;gap:14px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#1C5663;letter-spacing:0.08em">WHO IT'S FOR</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:48px;line-height:1.05;letter-spacing:-0.02em">Made for people who post and people who search</h2>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:20px">
+<div style="flex:1 1 240px;min-width:0;background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span style="align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.06em;background:#E3F4F8;color:#1C5663;padding:3px 10px;border-radius:6px">POSTING</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2">Landlords and property managers</h3>
+<p style="margin:0;color:#3F5559">Avoid deposit and wording mistakes before they become complaints.</p>
+</div>
+<div style="flex:1 1 240px;min-width:0;background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span style="align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.06em;background:#E3F4F8;color:#1C5663;padding:3px 10px;border-radius:6px">POSTING</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2">Hiring teams</h3>
+<p style="margin:0;color:#3F5559">Keep postings compliant and attract stronger applicants.</p>
+</div>
+<div style="flex:1 1 240px;min-width:0;background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span style="align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.06em;background:#E3F4F8;color:#1C5663;padding:3px 10px;border-radius:6px">POSTING</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2">Sellers and agents</h3>
+<p style="margin:0;color:#3F5559">Catch inconsistent details and weak copy before buyers do.</p>
+</div>
+<div style="flex:1 1 240px;min-width:0;background:#fff;border:1px solid #D3E0E3;border-radius:20px;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;gap:12px">
+<span style="align-self:flex-start;font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.06em;background:#FFF6DB;color:#7A4A00;padding:3px 10px;border-radius:6px">SEARCHING</span>
+<h3 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:22px;line-height:1.2">Renters, buyers and applicants</h3>
+<p style="margin:0;color:#3F5559">Paste someone else’s listing to spot red flags and mismatches.</p>
+</div>
+</div>
+</div>
+
+<!-- FAQ -->
+<div id="faq" style="max-width:1200px;margin:0 auto;padding:88px 32px 0;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:40px 64px">
+<div style="flex:1 1 280px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#1C5663;letter-spacing:0.08em">QUESTIONS</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:48px;line-height:1.05;letter-spacing:-0.02em">Good to know before you check</h2>
+</div>
+<div style="flex:2 1 520px;min-width:0;display:flex;flex-direction:column">
+<div style="border-top:1px solid #D3E0E3" class="faq-item"><button type="button" class="faq-btn" aria-expanded="true" aria-controls="faq-a0" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;padding:22px 0;font-size:18px;font-weight:600;color:#10272D;min-height:44px">Is this legal advice?<span class="faq-icon" style="flex:none;width:32px;height:32px;border-radius:16px;background:#E3F4F8;color:#1C5663;display:flex;align-items:center;justify-content:center;font-size:20px" aria-hidden="true">–</span></button><p id="faq-a0" style="margin:0 0 22px;color:#3F5559;max-width:640px">No. Listwise gives automated, informational analysis and cites the rules it relates to. It can miss things and laws change, so confirm important decisions with a licensed lawyer or paralegal.</p></div>
+<div style="border-top:1px solid #D3E0E3" class="faq-item"><button type="button" class="faq-btn" aria-expanded="false" aria-controls="faq-a1" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;padding:22px 0;font-size:18px;font-weight:600;color:#10272D;min-height:44px">What kinds of listings can I check?<span class="faq-icon" style="flex:none;width:32px;height:32px;border-radius:16px;background:#E6EEF0;color:#1C5663;display:flex;align-items:center;justify-content:center;font-size:20px" aria-hidden="true">+</span></button><p id="faq-a1" style="margin:0 0 22px;color:#3F5559;max-width:640px" hidden>Rentals, jobs, home sales, products and general ads or services, from a URL or pasted text. Ontario rules are applied where they exist for your listing type.</p></div>
+<div style="border-top:1px solid #D3E0E3" class="faq-item"><button type="button" class="faq-btn" aria-expanded="false" aria-controls="faq-a2" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;padding:22px 0;font-size:18px;font-weight:600;color:#10272D;min-height:44px">What if a link cannot be read?<span class="faq-icon" style="flex:none;width:32px;height:32px;border-radius:16px;background:#E6EEF0;color:#1C5663;display:flex;align-items:center;justify-content:center;font-size:20px" aria-hidden="true">+</span></button><p id="faq-a2" style="margin:0 0 22px;color:#3F5559;max-width:640px" hidden>Some pages block automated reading. If that happens, paste the listing text instead and the same checks run.</p></div>
+<div style="border-top:1px solid #D3E0E3" class="faq-item"><button type="button" class="faq-btn" aria-expanded="false" aria-controls="faq-a3" style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;text-align:left;background:none;border:0;padding:22px 0;font-size:18px;font-weight:600;color:#10272D;min-height:44px">How is the score calculated?<span class="faq-icon" style="flex:none;width:32px;height:32px;border-radius:16px;background:#E6EEF0;color:#1C5663;display:flex;align-items:center;justify-content:center;font-size:20px" aria-hidden="true">+</span></button><p id="faq-a3" style="margin:0 0 22px;color:#3F5559;max-width:640px" hidden>It combines clarity and completeness, pricing against comparable listings, presentation, transparency and fit with what people in your market look for. Treat it as guidance on what to improve, not a guarantee of results.</p></div>
+
+<div style="border-top:1px solid #D3E0E3"></div>
+</div>
+</div>
+
+<!-- CTA -->
+<div style="max-width:1200px;margin:0 auto;padding:88px 32px 96px;box-sizing:border-box">
+<div style="background-color:#E3F4F8;color:#10272D;border-radius:32px;padding:64px 56px;box-sizing:border-box;display:flex;flex-wrap:wrap;gap:48px;align-items:center;overflow:hidden;background-image:linear-gradient(rgba(28,86,99,0.10) 1px,transparent 1px),linear-gradient(90deg,rgba(28,86,99,0.10) 1px,transparent 1px);background-size:48px 48px">
+<div style="flex:1 1 460px;min-width:0;display:flex;flex-direction:column;gap:22px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:14px;color:#1C5663;letter-spacing:0.08em">READY WHEN YOU ARE</div>
+<h2 style="margin:0;font-family:'Space Grotesk',sans-serif;font-size:56px;line-height:1.02;letter-spacing:-0.025em">Check it before <span style="background:#FFF6DB;color:#10272D;padding:0 10px">someone else</span> does.</h2>
+<p style="margin:0;font-size:18px;color:#35505A;max-width:520px">Paste a link or the listing text. Get your legal verdict, your score and the lines to fix in one pass.</p>
+<form id="cta-form" action="home.html" style="background:#fff;border-radius:32px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;max-width:520px;box-shadow:0 12px 32px rgba(28,86,99,0.18)">
+<label for="cta-u" style="position:absolute;left:-9999px">Listing URL or text</label>
+<input id="cta-u" type="text" placeholder="Paste a link or listing text" style="flex:1 1 220px;min-width:0;border:0;outline:0;font:inherit;font-size:16px;padding:12px 18px;background:transparent;color:#10272D">
+<button type="submit" style="background:#1C5663;color:#fff;font:inherit;font-weight:600;border:0;padding:13px 26px;border-radius:999px;cursor:pointer">Check my listing</button>
+</form>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px">
+<span style="color:#35505A">Works on</span>
+<span style="background:#fff;padding:4px 12px;border-radius:999px">Rentals</span>
+<span style="background:#fff;padding:4px 12px;border-radius:999px">Jobs</span>
+<span style="background:#fff;padding:4px 12px;border-radius:999px">Home sales</span>
+<span style="background:#fff;padding:4px 12px;border-radius:999px">Products</span>
+<span style="background:#fff;padding:4px 12px;border-radius:999px">Ads</span>
+</div>
+</div>
+<div style="flex:1 1 340px;min-width:0;max-width:460px;display:flex;flex-direction:column;gap:14px">
+<div style="background:#fff;color:#10272D;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(28,86,99,0.18)">
+<div style="display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#4B6368"><span>BEFORE</span><span>score 72</span></div>
+<div style="font-size:17px"><span style="background:#FDE3E0;color:#A1261B;padding:2px 8px;border-radius:6px;text-decoration:line-through">Adults only, no kids.</span></div>
+<div style="font-size:14px;font-weight:600;color:#A1261B">Not compliant: 2 issues</div>
+</div>
+<div style="background:#fff;color:#10272D;border-radius:20px;padding:22px;margin-left:36px;display:flex;flex-direction:column;gap:12px;box-shadow:0 16px 40px rgba(28,86,99,0.18)">
+<div style="display:flex;justify-content:space-between;gap:12px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#4B6368"><span>AFTER</span><span>score 91</span></div>
+<div style="font-size:17px"><span style="background:#DDF3E1;color:#14602A;padding:2px 8px;border-radius:6px">Families and individuals welcome.</span></div>
+<div style="font-size:14px;font-weight:600;color:#14602A">Clear</div>
+</div>
+</div>
+</div>
+</div>
+<div style="border-top:1px solid #D3E0E3"><div style="max-width:1200px;margin:0 auto;padding:28px 32px;box-sizing:border-box;font-size:14px;color:#4B6368">Listwise gives automated, informational analysis and is not legal advice. Confirm important decisions with a licensed lawyer or paralegal.</div></div>
+</div>
+
+<script>
+(function () {
+  // Hero: click a highlight to see why it was flagged.
+  var issues = {
+    a: { sev: 'warn', rule: 'Ad vs. actual details', what: 'The title says 2 bedrooms, but the description says 1 bedroom + den.', fix: 'Use one description of the layout throughout.' },
+    c: { sev: 'fail', rule: 'Ontario Human Rights Code', what: '\u201cAdults only, no kids\u201d excludes families with children.', fix: 'Remove the phrase and describe the unit instead.' },
+    d: { sev: 'fail', rule: 'Residential Tenancies Act', what: 'A $500 damage deposit is requested on top of last month\u2019s rent.', fix: 'Ask only for last month\u2019s rent as the deposit.' }
+  };
+  var sevStyle = { fail: ['#FDE3E0', '#A1261B', 'Fix'], warn: ['#FFEFC2', '#7A4A00', 'Check'] };
+  var buttons = document.querySelectorAll('.issue');
+  function select(key) {
+    var it = issues[key], st = sevStyle[it.sev];
+    var tag = document.getElementById('d-tag');
+    tag.style.background = st[0]; tag.style.color = st[1]; tag.textContent = st[2];
+    document.getElementById('d-rule').textContent = it.rule;
+    document.getElementById('d-what').textContent = it.what;
+    document.getElementById('d-fix').textContent = it.fix;
+    buttons.forEach(function (b) {
+      var on = b.getAttribute('data-issue') === key;
+      b.style.boxShadow = on ? '0 0 0 2px #10272D' : 'none';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener('click', function () { select(b.getAttribute('data-issue')); });
+  });
+
+  // FAQ accordion.
+  var items = document.querySelectorAll('.faq-item');
+  items.forEach(function (item) {
+    var btn = item.querySelector('.faq-btn');
+    btn.addEventListener('click', function () {
+      var open = btn.getAttribute('aria-expanded') === 'true';
+      items.forEach(function (o) {
+        var ob = o.querySelector('.faq-btn');
+        ob.setAttribute('aria-expanded', 'false');
+        o.querySelector('p').hidden = true;
+        var ic = o.querySelector('.faq-icon'); ic.textContent = '+'; ic.style.background = '#E6EEF0';
+      });
+      if (!open) {
+        btn.setAttribute('aria-expanded', 'true');
+        item.querySelector('p').hidden = false;
+        var ic2 = item.querySelector('.faq-icon'); ic2.textContent = '\u2013'; ic2.style.background = '#E3F4F8';
+      }
+    });
+  });
+
+  // Closing call to action: hand the pasted text to the checker page.
+  var form = document.getElementById('cta-form');
+  if (form) {
+    form.addEventListener('submit', function () {
+      var v = document.getElementById('cta-u').value.trim();
+      try { if (v) sessionStorage.setItem('flc_draft', v); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>
