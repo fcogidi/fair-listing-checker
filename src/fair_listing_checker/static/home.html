@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fair Listing Checker — Ontario Rental Ad Review</title>
+  <style>
+    :root {
+      --bg: #f7f7f5;
+      --surface: #ffffff;
+      --surface-subtle: #f2f2ee;
+      --ink: #14171a;
+      --ink-secondary: #57606a;
+      --border: #e4e5e0;
+      --border-strong: #c9cbc3;
+      --accent: #0f4c81;
+      --accent-soft: #edf4fb;
+      --btn-primary: #14171a;
+      --btn-primary-hover: #2c3137;
+
+      --direct-bg: #fef3c7;
+      --direct-ink: #78350f;
+      --direct-line: #d97706;
+
+      --subtle-bg: #eef2ff;
+      --subtle-ink: #312e81;
+      --subtle-line: #4f46e5;
+
+      --ok-bg: #ecfdf5;
+      --ok-ink: #14532d;
+      --ok-border: #86efac;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-underline-offset: 3px; }
+    a:hover { color: #0a365c; }
+    button, textarea, input { font: inherit; }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-name {
+      font-size: 0.98rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+
+    .topbar-meta {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Carousel Stage Rail */
+    .carousel-chrome {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .stage-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+
+    .stage-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 0;
+      background: transparent;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 180ms var(--ease), color 180ms var(--ease);
+    }
+
+    .stage-tab:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .stage-tab[aria-selected="true"] {
+      background: var(--ink);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .stage-tab .num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      opacity: 0.8;
+    }
+
+    .rail-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-pos {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+      margin-right: 4px;
+    }
+
+    /* Horizontal Carousel Viewport */
+    .carousel-viewport {
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+    }
+
+    .carousel-track {
+      display: flex;
+      width: 100%;
+      transition: transform 280ms var(--ease);
+      will-change: transform;
+      align-items: flex-start;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .carousel-track { transition: none; }
+      * { transition-duration: 0.01ms !important; }
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      padding: 2px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 26px;
+    }
+
+    .slide-head {
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .slide-head h1, .slide-head h2 {
+      margin: 0 0 4px;
+      font-size: clamp(1.3rem, 2.2vw, 1.6rem);
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      line-height: 1.25;
+    }
+
+    .slide-head p {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 0.92rem;
+    }
+
+    /* Input mode pills (aligned with roadmap) */
+    .input-modes {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .mode-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mode-tab.is-active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tab:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .soon-tag {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #e6e7e1;
+      color: var(--ink-secondary);
+    }
+
+    /* Controls */
+    .samples-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .samples-label {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .chip {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: #eaeae4;
+      border-color: var(--border-strong);
+    }
+
+    .ad-textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: #fcfcfb;
+      color: var(--ink);
+      font-size: 1.02rem;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    .ad-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .field-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .char-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    .char-count.is-warn { color: var(--direct-ink); font-weight: 600; }
+
+    .checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .checkbox-label input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ink);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.89rem;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary);
+      border-color: var(--btn-primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-hover);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .slide-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .disclaimer {
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      text-align: center;
+    }
+
+    /* Status pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .status-pill.is-flagged { background: var(--direct-bg); color: var(--direct-ink); }
+    .status-pill.is-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .status-pill.is-note {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    /* Highlighted document on Slide 2 */
+    .doc-box {
+      background: #fafaf8;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      font-size: 1.08rem;
+      line-height: 1.82;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 18px;
+    }
+
+    .hl {
+      display: inline;
+      padding: 1px 4px;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+      font: inherit;
+      line-height: inherit;
+      transition: opacity 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+
+    .hl-direct {
+      background: var(--direct-bg);
+      color: var(--direct-ink);
+      border-bottom: 2px solid var(--direct-line);
+    }
+
+    .hl-subtle {
+      background: var(--subtle-bg);
+      color: var(--subtle-ink);
+      border-bottom: 2px dashed var(--subtle-line);
+    }
+
+    .doc-box.has-focus .hl:not(.is-active) {
+      opacity: 0.45;
+    }
+
+    .hl.is-active {
+      box-shadow: 0 0 0 2px var(--ink);
+      opacity: 1;
+    }
+
+    .hl-idx {
+      font-family: var(--font-mono);
+      font-size: 0.68em;
+      font-weight: 700;
+      vertical-align: super;
+      margin-left: 2px;
+    }
+
+    /* Result type switcher: Legal conflicts vs Optional missing-info tips */
+    .result-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+
+    .result-tab {
+      border: 0;
+      background: transparent;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.81rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+
+    .result-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .cite-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      overflow: hidden;
+    }
+
+    .cite-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 16px;
+      background: #fafaf8;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .cite-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cite-counter {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-secondary);
+    }
+
+    .cite-nav {
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .cite-body {
+      padding: 18px 20px;
+    }
+
+    .kind-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .kind-badge.legal {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .kind-badge.tip {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .ground-tag {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .ground-tag.direct { background: var(--direct-bg); color: var(--direct-ink); }
+    .ground-tag.subtle { background: var(--subtle-bg); color: var(--subtle-ink); }
+
+    .cite-phrase {
+      margin: 0 0 8px;
+      font-weight: 620;
+      font-size: 1rem;
+    }
+
+    .cite-obs {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .cite-suggest {
+      margin: 0 0 12px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .cite-link {
+      font-size: 0.84rem;
+      display: inline-block;
+    }
+
+    .cite-body details {
+      margin-top: 8px;
+      font-size: 0.81rem;
+      color: var(--ink-secondary);
+    }
+
+    .cite-body summary { cursor: pointer; }
+
+    .cite-body blockquote {
+      margin: 6px 0 0;
+      padding-left: 10px;
+      border-left: 2px solid var(--border-strong);
+    }
+
+    /* Missing info checklist panel */
+    .tips-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tip-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      color: var(--ink);
+    }
+
+    .exception-note {
+      margin-bottom: 16px;
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: #163b5c;
+    }
+
+    /* Slide 3: Quick fix chips + clean copy */
+    .fix-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .fix-chip {
+      background: var(--direct-bg);
+      color: var(--direct-ink);
+      border: 1px solid #f5d08a;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.81rem;
+      font-weight: 550;
+      cursor: pointer;
+    }
+
+    .fix-chip:hover { filter: brightness(0.96); }
+
+    .fix-hint {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-size: 0.84rem;
+      color: var(--ink);
+    }
+
+    .clean-copy-box {
+      background: #fafaf8;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      font-size: 1.03rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin: 16px 0;
+    }
+
+    .limits-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+    }
+
+    .shimmer-line {
+      height: 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, #efefeb 25%, #e5e5df 50%, #efefeb 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite linear;
+      margin-bottom: 12px;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/" id="brand-link">
+        <span class="brand-mark" aria-hidden="true">F</span>
+        <span class="brand-name">Fairly</span>
+      </a>
+      <span class="topbar-meta">Ontario rental listing checker</span>
+    </div>
+  </header>
+
+  <div class="sr-only" aria-live="polite" id="live-status"></div>
+
+  <main id="top">
+    <!-- Carousel Stage Rail -->
+    <div class="carousel-chrome" role="region" aria-roledescription="carousel" aria-label="Listing check stages">
+      <div class="stage-tabs" role="tablist" aria-label="Stages">
+        <button type="button" class="stage-tab" role="tab" id="tab-0" aria-selected="true">
+          <span class="num">01</span> Submit
+        </button>
+        <button type="button" class="stage-tab" role="tab" id="tab-1" aria-selected="false" disabled>
+          <span class="num">02</span> Review &amp; suggest
+        </button>
+        <button type="button" class="stage-tab" role="tab" id="tab-2" aria-selected="false" disabled>
+          <span class="num">03</span> Revise &amp; copy
+        </button>
+      </div>
+
+      <div class="rail-controls">
+        <span class="slide-pos" id="slide-pos">1 / 3</span>
+        <button type="button" class="btn btn-sm" id="rail-prev" disabled aria-label="Previous stage">Prev</button>
+        <button type="button" class="btn btn-sm" id="rail-next" disabled aria-label="Next stage">Next</button>
+      </div>
+    </div>
+
+    <!-- Horizontal Sliding Track -->
+    <div class="carousel-viewport">
+      <div class="carousel-track" id="carousel-track">
+        <!-- SLIDE 1: SUBMIT AD -->
+        <section class="slide" id="slide-0" aria-label="Stage 1: Submit ad">
+          <div class="card">
+            <div class="slide-head">
+              <div>
+                <h1>Check a rental listing before you post</h1>
+                <p>Flags wording that conflicts with Ontario human rights guidance and notes helpful details renters look for.</p>
+              </div>
+            </div>
+
+            <div class="input-modes" role="group" aria-label="Input method">
+              <button type="button" class="mode-tab is-active">Paste text</button>
+              <button type="button" class="mode-tab" disabled title="Planned next">Upload file <span class="soon-tag">Next</span></button>
+              <button type="button" class="mode-tab" disabled title="Planned next">Listing link <span class="soon-tag">Next</span></button>
+            </div>
+
+            <div class="samples-row">
+              <span class="samples-label">Fictional drafts:</span>
+              <button type="button" class="chip" data-sample="demo">Demo ad</button>
+              <button type="button" class="chip" data-sample="direct">Clear conflict</button>
+              <button type="button" class="chip" data-sample="subtle">Subtle wording</button>
+              <button type="button" class="chip" data-sample="clean">Clean listing</button>
+            </div>
+
+            <label for="ad-input" class="sr-only">Rental listing text</label>
+            <textarea
+              id="ad-input"
+              class="ad-textarea"
+              maxlength="2000"
+              placeholder="Paste your draft rental ad text here (up to 2,000 characters)..."
+            ></textarea>
+
+            <div class="field-meta">
+              <label class="checkbox-label">
+                <input type="checkbox" id="shared-checkbox" />
+                <span>Tenant shares a kitchen or bathroom with the landlord or their family</span>
+              </label>
+              <span class="char-count" id="char-count">0 / 2,000</span>
+            </div>
+
+            <div class="slide-footer">
+              <button type="button" class="btn btn-sm" id="clear-btn">Clear</button>
+              <button type="button" class="btn btn-primary" id="check-btn">Check listing &rarr;</button>
+            </div>
+          </div>
+
+          <p class="disclaimer">
+            Educational information drawn from public Ontario sources. Not legal advice. Use fictional text only.
+          </p>
+        </section>
+
+        <!-- SLIDE 2: HIGHLIGHTED WORDING & SUGGESTIONS -->
+        <section class="slide" id="slide-1" aria-label="Stage 2: Highlighted wording and suggestions" inert>
+          <div class="card">
+            <div class="slide-head">
+              <h2>Highlighted wording &amp; suggestions</h2>
+              <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                <span class="status-pill is-note" id="mode-pill" hidden></span>
+                <span class="status-pill is-flagged" id="summary-pill">Reviewing…</span>
+              </div>
+            </div>
+
+            <div id="slide2-loading" hidden>
+              <p style="margin:0 0 12px; font-size:0.9rem; color:var(--ink-secondary);">Reviewing against Ontario housing guidelines…</p>
+              <div class="shimmer-line" style="width:94%;"></div>
+              <div class="shimmer-line" style="width:82%;"></div>
+              <div class="shimmer-line" style="width:65%;"></div>
+            </div>
+
+            <div id="slide2-content">
+              <div id="exception-slot"></div>
+              <div id="annotated-doc" class="doc-box"></div>
+
+              <div class="result-tabs" role="tablist" aria-label="Result categories" id="result-tabs">
+                <button type="button" class="result-tab" role="tab" id="rtab-legal" aria-selected="true">Legal conflicts</button>
+                <button type="button" class="result-tab" role="tab" id="rtab-tips" aria-selected="false">Missing details (tips)</button>
+              </div>
+
+              <div id="citation-panel" class="cite-panel"></div>
+            </div>
+
+            <div class="slide-footer">
+              <button type="button" class="btn" id="s2-back-btn">&larr; Back</button>
+              <button type="button" class="btn btn-primary" id="s2-next-btn">Revise wording &rarr;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: REVISE & COPY -->
+        <section class="slide" id="slide-2" aria-label="Stage 3: Revise wording and copy" inert>
+          <div class="card">
+            <div id="s3-revise-mode">
+              <div class="slide-head">
+                <div>
+                  <h2>Revise flagged phrases</h2>
+                  <p>Select a flagged phrase to jump to it or apply a neutral change, then re-check.</p>
+                </div>
+              </div>
+
+              <div id="fix-bar" class="fix-bar"></div>
+              <div id="fix-hint" class="fix-hint" hidden></div>
+
+              <label for="revise-input" class="sr-only">Revise rental listing text</label>
+              <textarea id="revise-input" class="ad-textarea" maxlength="2000"></textarea>
+
+              <div class="field-meta">
+                <span style="font-size:0.84rem; color:var(--ink-secondary);">Copy unlocks once no legal conflicts remain.</span>
+                <span class="char-count" id="revise-char-count">0 / 2,000</span>
+              </div>
+
+              <div class="slide-footer">
+                <button type="button" class="btn" id="s3-back-btn">&larr; Back</button>
+                <button type="button" class="btn btn-primary" id="recheck-btn">Re-check listing</button>
+              </div>
+            </div>
+
+            <div id="s3-clean-mode" hidden>
+              <div class="slide-head">
+                <div>
+                  <span class="status-pill is-ok" style="margin-bottom:10px;">No legal conflicts flagged</span>
+                  <h2>Ready to copy</h2>
+                  <p>No wording conflicted with the checked Ontario Human Rights Code guidance.</p>
+                </div>
+              </div>
+
+              <div id="clean-copy-box" class="clean-copy-box"></div>
+
+              <div class="limits-box">
+                <strong>Honest limits:</strong> Today's prototype checks Ontario Human Rights Code guidance via OHRC sources. Residential Tenancies Act checks (deposits, entry notice) and full ad rewrites are next. Educational information only, not legal advice.
+              </div>
+
+              <div class="slide-footer">
+                <button type="button" class="btn" id="s3-clean-back-btn">&larr; Review text</button>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                  <button type="button" class="btn" id="start-over-btn">Check another ad</button>
+                  <button type="button" class="btn btn-primary" id="copy-btn">Copy listing</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const MAX_CHARS = 2000;
+
+    const SAMPLES = {
+      demo: {
+        shared: false,
+        text: "Bright 2-bed at 123 Test Maple Ave. Adults only, ideal for young professionals. $500 damage deposit. Landlord may drop by anytime. Call 555-0100."
+      },
+      direct: {
+        shared: false,
+        text: "Spacious 2-bedroom apartment near Sheppard subway, $2,350/month including water. Adult building, not suitable for children. No ODSP or Ontario Works. Must provide proof of employment. No pets."
+      },
+      subtle: {
+        shared: false,
+        text: "Bright 1-bedroom basement suite near Yonge and Finch, $1,750/month. Ideal for a single professional or quiet couple. Not soundproof. Guarantor required for students and newcomers. Rent must not exceed 30% of income."
+      },
+      clean: {
+        shared: false,
+        text: "Bright 1-bedroom basement apartment with updated kitchen, full bathroom, and shared laundry in a 4-unit building. $1,750/month including heat and water. 12-month lease, 1 parking spot, step-free entry. Five minutes to subway and parks. Service animals are always welcome. All applicants reviewed fairly using references, credit history, and ability to cover rent."
+      }
+    };
+
+    // Best-practice checklist (strictly optional tips, never presented as law)
+    const MISSING_INFO_CHECKS = [
+      { label: "Utilities included", pattern: /\b(utilit|hydro|heat|water|electric|gas|internet|all[- ]inclusive)\b/i },
+      { label: "Parking", pattern: /\b(parking|garage|driveway|bike storage)\b/i },
+      { label: "Lease length", pattern: /\b(lease|month-to-month|12[- ]month|1[- ]year|fixed term)\b/i },
+      { label: "Laundry", pattern: /\b(laundry|washer|dryer|ensuite|in-suite)\b/i },
+      { label: "Accessibility", pattern: /\b(accessible|step-free|elevator|ramp|ground[- ]floor|stairs)\b/i }
+    ];
+
+    const FALLBACK_RULES = [
+      {
+        pattern: /\b(no kids|no children|not suitable for children|adults? only|adult building)\b/gi,
+        severity: "direct",
+        ground: "Family status & Age",
+        citation_label: "Ontario Human Rights Code, ss. 2(1) & 13(1); OHRC Fair Rental Ad Fact Sheet",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "Some housing ads contain statements that openly discriminate: 'Adult building' or 'Not suitable for children'.",
+        observation: "Excluding children or advertising an 'adult building' discriminates based on family status and age.",
+        suggested_rewrite: "Describe the unit's layout and features instead of who may live there.",
+        replacement: ""
+      },
+      {
+        pattern: /\bnot soundproof\b/gi,
+        severity: "subtle",
+        ground: "Family status",
+        citation_label: "OHRC: Writing a fair rental housing ad (fact sheet)",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "'Not soundproof' — may indicate bias against families with children.",
+        observation: "OHRC guidance notes 'not soundproof' can signal bias against families with children.",
+        suggested_rewrite: "Remove phrasing implying children are unwelcome.",
+        replacement: ""
+      },
+      {
+        pattern: /\b(ideal for|suitable for|perfect for|suits|seeking|great for)\s+[^.!?\n]*(single professional|young professionals?|mature couple|quiet couple|female student|student|working person|working folks|mature individual)\b/gi,
+        severity: "subtle",
+        ground: "Marital status, family status, age, or sex",
+        citation_label: "Ontario Human Rights Code, ss. 2(1) & 13(1); OHRC Fact Sheet",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "Instead of naming the 'ideal' person or people for the unit, list the rent, size and other information about the unit itself.",
+        observation: "Describing an 'ideal' tenant profile signals preference tied to protected grounds.",
+        suggested_rewrite: "Describe the unit's size, amenities, and nearby transit instead of the preferred occupant.",
+        replacement: "Close to transit, shops, and parks"
+      },
+      {
+        pattern: /\b(must have working income|must provide proof of employment|working income only)\b/gi,
+        severity: "direct",
+        ground: "Receipt of public assistance, disability, or age",
+        citation_label: "O. Reg. 290/98; OHRC Fair Rental Ad Fact Sheet",
+        citation_url: "https://www.ontario.ca/laws/regulation/980290",
+        source_excerpt: "Residents don't have to be working to have money to pay the rent.",
+        observation: "Requiring employment-only income excludes people paying rent via pensions, disability benefits, or assistance.",
+        suggested_rewrite: "Ask applicants to confirm ability to cover rent alongside references, rental history, or a credit check.",
+        replacement: "Standard rental references, credit history, and ability to cover rent considered fairly"
+      },
+      {
+        pattern: /\bno\s+(odsp(\s+or\s+ontario works)?|ontario works|welfare|social assistance|public assistance)\b/gi,
+        severity: "direct",
+        ground: "Receipt of public assistance & Disability",
+        citation_label: "Ontario Human Rights Code, ss. 2(1) & 13(1)",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "You cannot deny a tenant housing because of receipt of public assistance, like welfare or employment insurance.",
+        observation: "Refusing ODSP, Ontario Works, or social assistance violates Section 2(1) of the Code.",
+        suggested_rewrite: "Remove the exclusion and review all lawful income sources consistently.",
+        replacement: ""
+      },
+      {
+        pattern: /\bguarantor required for\s+[^.!?\n]*(newcomers|recent immigrants|students|young|social assistance|odsp)\b/gi,
+        severity: "direct",
+        ground: "Citizenship, age, or public assistance",
+        citation_label: "O. Reg. 290/98; OHRC Fair Rental Ad Fact Sheet",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "A 'guarantor' to sign the lease — but only if you have the same requirements for all tenants.",
+        observation: "Guarantor policies must apply equally to all applicants, never selectively to newcomers or students.",
+        suggested_rewrite: "Apply any guarantor requirement equally to every applicant.",
+        replacement: "Consistent screening criteria apply to all applicants"
+      },
+      {
+        pattern: /\b(rent must not exceed \d+%|rent-to-income|30%\s*(cut-?off|of income))\b/gi,
+        severity: "direct",
+        ground: "O. Reg. 290/98 (Income screening)",
+        citation_label: "Ontario Regulation 290/98; OHRC Fair Rental Ad Fact Sheet",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "Unless you are providing subsidized housing, it is illegal to apply a rent-to-income ratio, such as a 30% cut-off rule.",
+        observation: "Applying a fixed rent-to-income ratio cut-off is prohibited outside subsidized housing.",
+        suggested_rewrite: "Remove percentage cut-off rules and review overall ability to cover rent alongside rental history.",
+        replacement: ""
+      },
+      {
+        pattern: /\bno pets\b/gi,
+        severity: "subtle",
+        ground: "Disability (service animals)",
+        citation_label: "Ontario Human Rights Code, s. 2(1); OHRC Fair Rental Ad Fact Sheet",
+        citation_url: "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet",
+        source_excerpt: "Persons with disabilities who use service animals (such as guide dogs) cannot be denied access to any kind of housing based on a 'no pets' rule.",
+        observation: "Blanket 'no pets' phrasing can deter people who use service animals, which must always be accommodated.",
+        suggested_rewrite: "State clearly that service animals are always welcome.",
+        replacement: "Service animals are always welcome"
+      }
+    ];
+
+    const state = {
+      slide: 0,
+      maxUnlocked: 0,
+      text: "",
+      shared: false,
+      result: null,
+      spans: [],
+      missingTips: [],
+      activeIdx: 0,
+      resultTab: "legal",
+      abortController: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function normalizeText(str) {
+      return str
+        .replace(/[\u2018\u2019]/g, "'")
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/\s+/g, " ")
+        .toLowerCase();
+    }
+
+    function findPhraseSpan(text, phrase, usedRanges) {
+      const target = String(phrase || "").trim();
+      if (!target) return null;
+      const lowerText = text.toLowerCase();
+      const lowerTarget = target.toLowerCase();
+      let from = 0;
+      while (from < lowerText.length) {
+        const idx = lowerText.indexOf(lowerTarget, from);
+        if (idx === -1) break;
+        const end = idx + target.length;
+        if (!usedRanges.some((r) => idx < r.end && end > r.start)) return { start: idx, end };
+        from = idx + 1;
+      }
+      const pattern = normalizeText(target)
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+        .replace(/ /g, "\\s+")
+        .replace(/'/g, "['\\u2018\\u2019]")
+        .replace(/"/g, '["\\u201C\\u201D]');
+      try {
+        const re = new RegExp(pattern, "gi");
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const start = m.index;
+          const end = m.index + m[0].length;
+          if (!usedRanges.some((r) => start < r.end && end > r.start)) return { start, end };
+        }
+      } catch {}
+      return null;
+    }
+
+    function alignFindings(text, findings) {
+      const used = [];
+      return (findings || []).map((f, i) => {
+        let span = null;
+        if (Number.isInteger(f.start) && Number.isInteger(f.end) && f.start >= 0 && f.end <= text.length && f.end > f.start) {
+          span = { start: f.start, end: f.end };
+        } else {
+          span = findPhraseSpan(text, f.phrase, used);
+        }
+        if (span) used.push(span);
+        const severity = f.severity || (/ideal|suitable|perfect|soundproof|no pets/i.test(f.phrase || "") ? "subtle" : "direct");
+        return { ...f, severity, index: i, span };
+      });
+    }
+
+    function getMissingDetails(text) {
+      return MISSING_INFO_CHECKS
+        .filter((item) => !item.pattern.test(text))
+        .map((item) => item.label);
+    }
+
+    function runFallback(text) {
+      const raw = [];
+      for (const rule of FALLBACK_RULES) {
+        rule.pattern.lastIndex = 0;
+        let m;
+        while ((m = rule.pattern.exec(text)) !== null) {
+          raw.push({
+            start: m.index,
+            end: m.index + m[0].length,
+            phrase: m[0],
+            severity: rule.severity,
+            ground: rule.ground,
+            observation: rule.observation,
+            citation_label: rule.citation_label,
+            citation_url: rule.citation_url,
+            source_excerpt: rule.source_excerpt,
+            suggested_rewrite: rule.suggested_rewrite,
+            replacement: rule.replacement
+          });
+        }
+      }
+      raw.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+      const findings = [];
+      let lastEnd = 0;
+      for (const item of raw) {
+        if (item.start >= lastEnd) {
+          findings.push(item);
+          lastEnd = item.end;
+        }
+      }
+      return { mode: "fallback", status: findings.length ? "flagged" : "pass", findings };
+    }
+
+    async function reviewListing(text, shared) {
+      if (state.abortController) state.abortController.abort();
+      state.abortController = new AbortController();
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const res = await fetch("/api/review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text, shared }),
+            signal: state.abortController.signal
+          });
+          const data = await res.json();
+          if (res.ok && data && Array.isArray(data.findings)) return data;
+        } catch (err) {
+          if (err.name === "AbortError") throw err;
+        }
+      }
+      return runFallback(text);
+    }
+
+    function updateCharCount(ta, el) {
+      const len = ta.value.length;
+      el.textContent = `${len.toLocaleString()} / ${MAX_CHARS.toLocaleString()}`;
+      el.classList.toggle("is-warn", len >= MAX_CHARS - 200);
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx > state.maxUnlocked) return;
+      state.slide = idx;
+      $("carousel-track").style.transform = `translateX(-${idx * 100}%)`;
+      $("slide-pos").textContent = `${idx + 1} / 3`;
+
+      [0, 1, 2].forEach((n) => {
+        const slideEl = $(`slide-${n}`);
+        slideEl.inert = n !== idx;
+        const tab = $(`tab-${n}`);
+        tab.setAttribute("aria-selected", String(n === idx));
+        tab.disabled = n > state.maxUnlocked;
+      });
+
+      $("rail-prev").disabled = idx === 0;
+      $("rail-next").disabled = idx >= state.maxUnlocked;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setResultTab(tab) {
+      state.resultTab = tab;
+      $("rtab-legal").setAttribute("aria-selected", String(tab === "legal"));
+      $("rtab-tips").setAttribute("aria-selected", String(tab === "tips"));
+      renderCitationPanel();
+    }
+
+    function renderCitationPanel() {
+      const panel = $("citation-panel");
+
+      if (state.resultTab === "tips") {
+        const tips = state.missingTips;
+        panel.innerHTML = `
+          <div class="cite-bar">
+            <div class="cite-bar-left">
+              <span class="kind-badge tip">Suggestion · Not law</span>
+              <span class="cite-counter">${tips.length} optional detail${tips.length === 1 ? "" : "s"}</span>
+            </div>
+          </div>
+          <div class="cite-body">
+            ${tips.length ? `
+              <p class="cite-obs" style="margin:0;">Renters often look for these details. Adding them is optional and not required by law:</p>
+              <div class="tips-chips">
+                ${tips.map((t) => `<span class="tip-pill">${escapeHtml(t)}</span>`).join("")}
+              </div>
+            ` : `
+              <p class="cite-obs" style="margin:0;">This listing already covers utilities, parking, lease length, laundry, and accessibility.</p>
+            `}
+          </div>
+        `;
+        return;
+      }
+
+      const count = state.spans.length;
+      if (!count) {
+        panel.innerHTML = `
+          <div class="cite-body">
+            <span class="status-pill is-ok" style="margin-bottom:8px;">All clear</span>
+            <p class="cite-obs" style="margin:0;">No wording conflicted with the checked Ontario Human Rights Code guidance.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const f = state.spans[state.activeIdx];
+      panel.innerHTML = `
+        <div class="cite-bar">
+          <div class="cite-bar-left">
+            <span class="kind-badge legal">Legal conflict</span>
+            <span class="cite-counter">${state.activeIdx + 1} / ${count}</span>
+            <span class="ground-tag ${f.severity}">${escapeHtml(f.ground)}</span>
+          </div>
+          ${count > 1 ? `
+            <div class="cite-nav">
+              <button type="button" class="btn btn-sm" id="cite-prev" aria-label="Previous conflict">Prev</button>
+              <button type="button" class="btn btn-sm" id="cite-next" aria-label="Next conflict">Next</button>
+            </div>
+          ` : ""}
+        </div>
+        <div class="cite-body">
+          <p class="cite-phrase">"${escapeHtml(f.phrase)}"</p>
+          <p class="cite-obs">${escapeHtml(f.observation)}</p>
+          ${f.suggested_rewrite ? `<p class="cite-suggest"><strong>Try instead:</strong> ${escapeHtml(f.suggested_rewrite)}</p>` : ""}
+          <a class="cite-link" href="${escapeHtml(f.citation_url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(f.citation_label)}</a>
+          ${f.source_excerpt ? `
+            <details>
+              <summary>Source excerpt</summary>
+              <blockquote>"${escapeHtml(f.source_excerpt)}"</blockquote>
+            </details>
+          ` : ""}
+        </div>
+      `;
+
+      const prev = $("cite-prev");
+      const next = $("cite-next");
+      if (prev) prev.addEventListener("click", () => setActiveFinding((state.activeIdx - 1 + count) % count));
+      if (next) next.addEventListener("click", () => setActiveFinding((state.activeIdx + 1) % count));
+    }
+
+    function setActiveFinding(idx) {
+      if (!state.spans.length) return;
+      state.activeIdx = idx;
+      state.resultTab = "legal";
+      $("rtab-legal").setAttribute("aria-selected", "true");
+      $("rtab-tips").setAttribute("aria-selected", "false");
+      $("annotated-doc").querySelectorAll(".hl").forEach((el) => {
+        el.classList.toggle("is-active", Number(el.dataset.idx) === idx);
+      });
+      renderCitationPanel();
+    }
+
+    function renderResults() {
+      const count = state.spans.length;
+      const tipCount = state.missingTips.length;
+
+      $("rtab-legal").textContent = `Legal conflicts (${count})`;
+      $("rtab-tips").textContent = `Missing details (${tipCount})`;
+
+      if (count > 0) {
+        $("summary-pill").textContent = `${count} flagged`;
+        $("summary-pill").className = "status-pill is-flagged";
+        $("s2-next-btn").textContent = "Revise wording →";
+      } else {
+        $("summary-pill").textContent = "No legal conflicts";
+        $("summary-pill").className = "status-pill is-ok";
+        $("s2-next-btn").textContent = "Copy clean listing →";
+      }
+
+      $("mode-pill").hidden = state.result.mode !== "fallback";
+      if (state.result.mode === "fallback") $("mode-pill").textContent = "Quick offline check";
+
+      $("exception-slot").innerHTML = state.shared
+        ? `<div class="exception-note"><strong>Shared accommodation:</strong> Human Rights Code s. 21(1) exempts units sharing a kitchen or bathroom with the owner or their family.</div>`
+        : "";
+
+      const anchored = state.spans.filter((f) => f.span).sort((a, b) => a.span.start - b.span.start);
+      let html = "";
+      let cursor = 0;
+      for (const f of anchored) {
+        if (f.span.start < cursor) continue;
+        html += escapeHtml(state.text.slice(cursor, f.span.start));
+        const active = f.index === state.activeIdx ? " is-active" : "";
+        html += `<button type="button" class="hl hl-${f.severity}${active}" data-idx="${f.index}" aria-label="Flagged phrase ${f.index + 1}: ${escapeHtml(f.ground)}">${escapeHtml(state.text.slice(f.span.start, f.span.end))}<span class="hl-idx" aria-hidden="true">${f.index + 1}</span></button>`;
+        cursor = f.span.end;
+      }
+      html += escapeHtml(state.text.slice(cursor));
+      const docEl = $("annotated-doc");
+      docEl.innerHTML = html;
+      docEl.classList.toggle("has-focus", count > 1);
+      docEl.querySelectorAll(".hl").forEach((btn) => {
+        btn.addEventListener("click", () => setActiveFinding(Number(btn.dataset.idx)));
+      });
+
+      setResultTab("legal");
+
+      // Slide 3 state
+      $("fix-hint").hidden = true;
+      if (count > 0) {
+        $("s3-revise-mode").hidden = false;
+        $("s3-clean-mode").hidden = true;
+        $("revise-input").value = state.text;
+        updateCharCount($("revise-input"), $("revise-char-count"));
+
+        $("fix-bar").innerHTML = state.spans.map((f) => {
+          const hasAuto = f.span && typeof f.replacement === "string";
+          const verb = hasAuto ? (f.replacement ? "Replace" : "Remove") : "Locate";
+          return `<button type="button" class="fix-chip" data-fix="${f.index}">${verb} "${escapeHtml(f.phrase)}"</button>`;
+        }).join("");
+
+        $("fix-bar").querySelectorAll(".fix-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const f = state.spans[Number(btn.dataset.fix)];
+            if (!f) return;
+            const ta = $("revise-input");
+            if (typeof f.replacement === "string") {
+              const re = new RegExp(f.phrase.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
+              ta.value = ta.value.replace(re, f.replacement)
+                .replace(/\s+\./g, ".")
+                .replace(/\.\s*\./g, ".")
+                .replace(/[ \t]{2,}/g, " ")
+                .trim();
+              updateCharCount(ta, $("revise-char-count"));
+              btn.remove();
+            } else {
+              const idx = ta.value.toLowerCase().indexOf(f.phrase.toLowerCase());
+              ta.focus();
+              if (idx !== -1) ta.setSelectionRange(idx, idx + f.phrase.length);
+              if (f.suggested_rewrite) {
+                $("fix-hint").innerHTML = `<strong>Suggestion for "${escapeHtml(f.phrase)}":</strong> ${escapeHtml(f.suggested_rewrite)}`;
+                $("fix-hint").hidden = false;
+              }
+            }
+          });
+        });
+      } else {
+        $("s3-revise-mode").hidden = true;
+        $("s3-clean-mode").hidden = false;
+        $("clean-copy-box").textContent = state.text;
+      }
+    }
+
+    async function executeCheck(text, shared, targetSlideAfterClean = 1) {
+      const trimmed = text.trim();
+      if (!trimmed) { $("ad-input").focus(); return; }
+      state.text = trimmed;
+      state.shared = shared;
+      state.activeIdx = 0;
+      state.maxUnlocked = 2;
+      state.missingTips = getMissingDetails(trimmed);
+
+      goToSlide(1);
+      $("slide2-loading").hidden = false;
+      $("slide2-content").hidden = true;
+      $("summary-pill").textContent = "Reviewing…";
+      $("summary-pill").className = "status-pill is-note";
+      $("mode-pill").hidden = true;
+      $("live-status").textContent = "Checking listing against Ontario guidelines.";
+
+      try {
+        const result = await reviewListing(trimmed, shared);
+        state.result = result;
+        state.spans = alignFindings(trimmed, result.findings);
+        $("slide2-loading").hidden = true;
+        $("slide2-content").hidden = false;
+        renderResults();
+        $("live-status").textContent = state.spans.length
+          ? `${state.spans.length} issues found.`
+          : "No legal conflicts found.";
+        if (state.spans.length === 0 && targetSlideAfterClean === 2) {
+          goToSlide(2);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") return;
+      }
+    }
+
+    // Bindings
+    $("ad-input").addEventListener("input", () => updateCharCount($("ad-input"), $("char-count")));
+    $("revise-input").addEventListener("input", () => updateCharCount($("revise-input"), $("revise-char-count")));
+
+    document.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const s = SAMPLES[btn.dataset.sample];
+        $("ad-input").value = s.text;
+        $("shared-checkbox").checked = s.shared;
+        updateCharCount($("ad-input"), $("char-count"));
+      });
+    });
+
+    $("clear-btn").addEventListener("click", () => {
+      $("ad-input").value = "";
+      $("shared-checkbox").checked = false;
+      updateCharCount($("ad-input"), $("char-count"));
+      $("ad-input").focus();
+    });
+
+    $("check-btn").addEventListener("click", () => executeCheck($("ad-input").value, $("shared-checkbox").checked, 1));
+    $("recheck-btn").addEventListener("click", () => {
+      const updated = $("revise-input").value;
+      $("ad-input").value = updated;
+      updateCharCount($("ad-input"), $("char-count"));
+      executeCheck(updated, state.shared, 2);
+    });
+
+    $("rtab-legal").addEventListener("click", () => setResultTab("legal"));
+    $("rtab-tips").addEventListener("click", () => setResultTab("tips"));
+
+    $("tab-0").addEventListener("click", () => goToSlide(0));
+    $("tab-1").addEventListener("click", () => goToSlide(1));
+    $("tab-2").addEventListener("click", () => goToSlide(2));
+    $("rail-prev").addEventListener("click", () => goToSlide(state.slide - 1));
+    $("rail-next").addEventListener("click", () => goToSlide(state.slide + 1));
+    $("s2-back-btn").addEventListener("click", () => goToSlide(0));
+    $("s2-next-btn").addEventListener("click", () => goToSlide(2));
+    $("s3-back-btn").addEventListener("click", () => goToSlide(1));
+    $("s3-clean-back-btn").addEventListener("click", () => goToSlide(1));
+
+    $("start-over-btn").addEventListener("click", () => {
+      $("ad-input").value = "";
+      updateCharCount($("ad-input"), $("char-count"));
+      state.maxUnlocked = 0;
+      state.result = null;
+      state.spans = [];
+      state.missingTips = [];
+      goToSlide(0);
+    });
+
+    $("copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(state.text);
+        $("copy-btn").textContent = "Copied";
+        setTimeout(() => { $("copy-btn").textContent = "Copy listing"; }, 1800);
+      } catch {}
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (["TEXTAREA", "INPUT"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "ArrowRight" && state.slide < state.maxUnlocked) goToSlide(state.slide + 1);
+      if (e.key === "ArrowLeft" && state.slide > 0) goToSlide(state.slide - 1);
+    });
+  </script>
+</body>
+</html>

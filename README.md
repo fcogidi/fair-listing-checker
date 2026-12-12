@@ -8,14 +8,11 @@ Built at the TPL AI for Digital Rights Hackathon on Saturday, December 12, 2026,
 
 ## How the review works
 
-1. **Draft the advert.** The advertiser writes a made-up rental listing, or loads one of the built-in sample drafts.
-2. **AI review.** `src/fair_listing_checker/ontario_law_agent.py` runs a LangChain tool-calling agent that fetches and searches live OHRC rental housing pages and the *Human Rights Code* chapters.
-3. **Flag and cite.** Conflicting phrases are highlighted with a plain-language observation, a verbatim excerpt from the retrieved page, the official OHRC link, and an expandable Agentic RAG trace.
-4. **Revise.** The advertiser rewrites the wording next to each citation.
-5. **Re-check.** The posting button stays disabled until no conflicting wording remains.
-6. **Post.** The passing advert joins the Posted Rental Adverts board next to ten made-up sample ads.
+1. **Paste ad.** Paste a made-up rental listing (up to 2,000 characters) or load one of the three fictional sample drafts.
+2. **Flagged & cited.** `src/fair_listing_checker/ontario_law_agent.py` searches locally cached OHRC rental housing documents (`ontario_law_cache.json`) in one batched LangChain tool call and highlights conflicting phrases alongside clickable Ontario law citations and verbatim excerpts.
+3. **Revise & copy.** Edit flagged wording, re-check until clean, and copy the updated listing.
 
-If the model or the network is unavailable, the page falls back to a local phrase check built from the OHRC fact sheet examples and labels the result as a fallback.
+If the model or network is unavailable, the page runs a local phrase check built from the OHRC fact sheet examples and labels the result as a quick offline check.
 
 ## Quick start
 
@@ -55,11 +52,13 @@ fair-listing-checker/
 └── src/
     └── fair_listing_checker/
         ├── __init__.py
-        ├── __main__.py          # uv run python -m fair_listing_checker
-        ├── server.py            # local HTTP server, /api/status and /api/review
-        ├── ontario_law_agent.py # LangChain agent, OHRC retrieval tools
+        ├── __main__.py            # uv run python -m fair_listing_checker
+        ├── server.py              # local HTTP server, /api/status and /api/review
+        ├── ontario_law_agent.py   # LangChain agent, batched OHRC retrieval
+        ├── ontario_law_cache.json # pre-cached official OHRC housing pages
         └── static/
-            └── index.html       # 6-step interface, sample ads, offline checker
+            ├── index.html         # landing page (Grace)
+            └── home.html          # 3-stage carousel checker + offline fallback
 ```
 
 ## Configuration

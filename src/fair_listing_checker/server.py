@@ -24,12 +24,16 @@ from dotenv import load_dotenv
 from fair_listing_checker.ontario_law_agent import (
     DEFAULT_MODEL,
     get_agent_config,
+    load_or_warm_cache,
     run_ontario_law_agent,
 )
+
+MAX_AD_CHARS = 2000
 
 PACKAGE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = PACKAGE_DIR / "static"
 INDEX_FILE = STATIC_DIR / "index.html"
+HOME_FILE = STATIC_DIR / "home.html"
 
 # src/fair_listing_checker/server.py -> repository root. Only correct for an
 # editable install, which is what `uv sync` produces; the .env lookup below is
@@ -65,9 +69,15 @@ class Handler(SimpleHTTPRequestHandler):
                     "aiConfigured": cfg["configured"],
                     "provider": cfg["provider"],
                     "model": cfg["model"],
+                    "cache": cfg["cache"],
                 },
             )
             return
+        clean_path = self.path.split("?", 1)[0]
+        if clean_path == "/home":
+            self.path = "/home.html"
+        elif clean_path == "/" and not INDEX_FILE.is_file():
+            self.path = "/home.html"
         super().do_GET()
 
     def do_POST(self) -> None:
@@ -82,8 +92,15 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(400, {"error": "Invalid JSON body"})
             return
 
-        if not str(payload.get("text", "")).strip():
+        text = str(payload.get("text", "")).strip()
+        if not text:
             self.send_json(400, {"error": "Advert description is required"})
+            return
+        if len(text) > MAX_AD_CHARS:
+            self.send_json(
+                400,
+                {"error": f"Advert description must be {MAX_AD_CHARS} characters or fewer."},
+            )
             return
 
         cfg = get_agent_config()
@@ -104,11 +121,13 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main() -> int:
-    if not INDEX_FILE.is_file():
-        print(f"Missing interface file: {INDEX_FILE}", file=sys.stderr)
+    if not HOME_FILE.is_file() and not INDEX_FILE.is_file():
+        print(f"Missing interface file in: {STATIC_DIR}", file=sys.stderr)
         return 1
 
     load_environment()
+    cache_info = load_or_warm_cache(force_refresh=False)
+    print(f"Ontario law cache: {cache_info.get('source')} ({cache_info.get('doc_count')} docs)")
     handler = partial(Handler, directory=str(STATIC_DIR))
 
     print(f"Serving Fair Listing Checker at http://127.0.0.1:{PORT}")
