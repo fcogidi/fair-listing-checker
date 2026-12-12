@@ -1278,7 +1278,8 @@
     async function reviewListing(text, shared) {
       if (state.abortController) state.abortController.abort();
       state.abortController = new AbortController();
-      if (window.location.protocol.startsWith("http")) {
+      const isStaticHost = window.location.hostname.endsWith("github.io");
+      if (window.location.protocol.startsWith("http") && !isStaticHost) {
         try {
           const res = await fetch("/api/review", {
             method: "POST",
