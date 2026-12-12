@@ -3,39 +3,47 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Fair Listing Checker — Ontario Rental Ad Review</title>
+  <title>Fairly: Ontario Rental Ad Review</title>
+  <meta name="theme-color" content="#F6F8F9" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f7f7f5;
+      --bg: #f6f8f9;
       --surface: #ffffff;
-      --surface-subtle: #f2f2ee;
-      --ink: #14171a;
-      --ink-secondary: #57606a;
-      --border: #e4e5e0;
-      --border-strong: #c9cbc3;
-      --accent: #0f4c81;
-      --accent-soft: #edf4fb;
-      --btn-primary: #14171a;
-      --btn-primary-hover: #2c3137;
+      --surface-subtle: #eef3f4;
+      --ink: #10272d;
+      --ink-secondary: #4b6368;
+      --border: #d3e0e3;
+      --border-strong: #b5c7cb;
+      --accent: #1c5663;
+      --accent-sky: #3cb6d3;
+      --accent-soft: #e3f4f8;
+      --btn-primary: #1c5663;
+      --btn-primary-hover: #143f49;
 
-      --direct-bg: #fef3c7;
-      --direct-ink: #78350f;
-      --direct-line: #d97706;
+      /* Conflicts: red. Subtle wording: amber. Matches the landing page flags. */
+      --direct-bg: #fde3e0;
+      --direct-ink: #a1261b;
+      --direct-line: #d9534a;
 
-      --subtle-bg: #eef2ff;
-      --subtle-ink: #312e81;
-      --subtle-line: #4f46e5;
+      --subtle-bg: #ffefc2;
+      --subtle-ink: #7a4a00;
+      --subtle-line: #d99b00;
 
-      --ok-bg: #ecfdf5;
-      --ok-ink: #14532d;
-      --ok-border: #86efac;
+      --ok-bg: #ddf3e1;
+      --ok-ink: #14602a;
+      --ok-border: #86d79b;
 
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 2px rgba(20, 23, 26, 0.04);
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 2px rgba(16, 39, 45, 0.05);
+      --shadow-md: 0 16px 40px rgba(16, 39, 45, 0.08);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -51,7 +59,7 @@
     }
 
     a { color: var(--accent); text-underline-offset: 3px; }
-    a:hover { color: #0a365c; }
+    a:hover { color: #143f49; }
     button, textarea, input { font: inherit; }
 
     :focus-visible {
@@ -741,16 +749,82 @@
       white-space: nowrap;
       border: 0;
     }
+
+    /* ===== Fairly theme (matches the landing page) ===== */
+    .topbar { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(8px); }
+    .topbar-inner { max-width: 1040px; padding: 14px 24px; }
+    main { max-width: 1040px; padding: 28px 24px 72px; }
+    .brand-name { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand svg { display: block; }
+    .topbar-right { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .topbar-link { font-size: 0.9rem; font-weight: 500; color: var(--ink); text-decoration: none; }
+    .topbar-link:hover { color: var(--accent); text-decoration: underline; }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 8px;
+    }
+    .mark-amber { background: #fff6db; padding: 0 6px; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+    .slide-head h1, .slide-head h2 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em; }
+    .slide-head h1 { font-size: clamp(1.7rem, 3.2vw, 2.3rem); line-height: 1.12; }
+
+    .carousel-viewport { padding-bottom: 36px; margin-bottom: -36px; }
+    .card { box-shadow: 0 12px 20px -16px rgba(16, 39, 45, 0.2); padding: 30px; }
+    .btn { border-radius: 999px; padding: 11px 22px; font-weight: 600; }
+    .btn-sm { padding: 8px 16px; }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(28, 86, 99, 0.25); }
+    .stage-tab[aria-selected="true"], .mode-tab.is-active { }
+    .stage-tab[aria-selected="true"] { background: var(--accent); }
+    .stage-tab .num, .slide-pos, .char-count, .cite-counter { font-family: var(--font-mono); }
+    .chip { background: var(--surface); }
+    .chip:hover { background: var(--accent-soft); border-color: var(--accent-sky); }
+    .soon-tag { background: #e1eaec; }
+    .ad-textarea { background: #fbfdfd; border-radius: var(--radius-md); }
+    .ad-textarea:focus { border-color: var(--accent-sky); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .doc-box, .clean-copy-box, .cite-bar { background: #fafcfc; }
+    .fix-chip { border-color: #f3b4ae; }
+    .exception-note { color: var(--accent); }
+    .shimmer-line { background: linear-gradient(90deg, #e9f0f1 25%, #dbe6e8 50%, #e9f0f1 75%); background-size: 200% 100%; }
+    .kind-badge.legal { background: var(--direct-bg); color: var(--direct-ink); }
+    .hl-direct { border-bottom-color: var(--direct-line); }
+
+    /* Coverage panel */
+    .coverage { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 22px; }
+    .coverage-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; }
+    .coverage-card h2 { margin: 10px 0 10px; font-family: var(--font-display); font-size: 1.15rem; letter-spacing: -0.01em; }
+    .coverage-card ul { margin: 0; padding-left: 18px; color: var(--ink-secondary); font-size: 0.9rem; }
+    .coverage-card li { margin-bottom: 4px; }
+    .tag { display: inline-block; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 6px; }
+    .tag-today { background: var(--ok-bg); color: var(--ok-ink); }
+    .tag-next { background: var(--subtle-bg); color: var(--subtle-ink); }
+
+    .site-footer { border-top: 1px solid var(--border); background: var(--surface); }
+    .site-footer-inner { max-width: 1040px; margin: 0 auto; padding: 22px 24px; display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: space-between; font-size: 0.84rem; color: var(--ink-secondary); }
+    .site-footer-inner p { margin: 0; max-width: 640px; }
+    .site-footer-inner a { color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .card { padding: 20px; }
+      .topbar-meta { display: none; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/" id="brand-link">
-        <span class="brand-mark" aria-hidden="true">F</span>
+      <a class="brand" href="/" id="brand-link" aria-label="Fairly home">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1C5663"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#3CB6D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="brand-name">Fairly</span>
       </a>
-      <span class="topbar-meta">Ontario rental listing checker</span>
+      <div class="topbar-right">
+        <span class="topbar-meta">Ontario rental listing checker</span>
+        <a class="topbar-link" href="/">Home</a>
+      </div>
     </div>
   </header>
 
@@ -786,7 +860,8 @@
           <div class="card">
             <div class="slide-head">
               <div>
-                <h1>Check a rental listing before you post</h1>
+                <p class="eyebrow">Ontario listing checker</p>
+                <h1>Check a rental listing <span class="mark-amber">before you post</span></h1>
                 <p>Flags wording that conflicts with Ontario human rights guidance and notes helpful details renters look for.</p>
               </div>
             </div>
@@ -830,6 +905,28 @@
           <p class="disclaimer">
             Educational information drawn from public Ontario sources. Not legal advice. Use fictional text only.
           </p>
+
+          <div class="coverage" aria-label="What Fairly checks">
+            <div class="coverage-card">
+              <span class="tag tag-today">Checked today</span>
+              <h2>Ontario Human Rights Code wording</h2>
+              <ul>
+                <li>Family status and age exclusions</li>
+                <li>Receipt of public assistance and income screening</li>
+                <li>Disability and service animals</li>
+                <li>Every flag cites the source and suggests a fix</li>
+              </ul>
+            </div>
+            <div class="coverage-card">
+              <span class="tag tag-next">Coming next</span>
+              <h2>More checks and easier input</h2>
+              <ul>
+                <li>Residential Tenancies Act: deposits and entry notice</li>
+                <li>Upload a file or paste a listing link</li>
+                <li>Full ad rewrites and a listing score</li>
+              </ul>
+            </div>
+          </div>
         </section>
 
         <!-- SLIDE 2: HIGHLIGHTED WORDING & SUGGESTIONS -->
@@ -925,6 +1022,13 @@
       </div>
     </div>
   </main>
+
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>Fairly gives automated, educational information drawn from public Ontario sources. It is not legal advice. Confirm important decisions with a licensed lawyer or paralegal.</p>
+      <a href="/">Back to home</a>
+    </div>
+  </footer>
 
   <script>
     const MAX_CHARS = 2000;
