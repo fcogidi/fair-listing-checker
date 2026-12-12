@@ -808,9 +808,31 @@
     .site-footer-inner p { margin: 0; max-width: 640px; }
     .site-footer-inner a { color: var(--ink); }
 
+    .samples-drawer {
+      margin-bottom: 14px;
+    }
+
+    .samples-drawer summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .samples-drawer summary:hover {
+      color: var(--ink);
+    }
+
+    .samples-drawer[open] .samples-row {
+      margin-top: 10px;
+      margin-bottom: 0;
+    }
+
     @media (max-width: 640px) {
       .card { padding: 20px; }
-      .topbar-meta { display: none; }
     }
   </style>
 </head>
@@ -821,10 +843,6 @@
         <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1C5663"/><path d="M9 16.5l4.5 4.5L23 11" fill="none" stroke="#3CB6D3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="brand-name">Fairly</span>
       </a>
-      <div class="topbar-right">
-        <span class="topbar-meta">Ontario rental listing checker</span>
-        <a class="topbar-link" href="index.html">Home</a>
-      </div>
     </div>
   </header>
 
@@ -868,17 +886,18 @@
 
             <div class="input-modes" role="group" aria-label="Input method">
               <button type="button" class="mode-tab is-active">Paste text</button>
-              <button type="button" class="mode-tab" disabled title="Planned next">Upload file <span class="soon-tag">Next</span></button>
-              <button type="button" class="mode-tab" disabled title="Planned next">Listing link <span class="soon-tag">Next</span></button>
+              <button type="button" class="mode-tab" disabled>Upload file</button>
+              <button type="button" class="mode-tab" disabled>Listing link</button>
             </div>
 
-            <div class="samples-row">
-              <span class="samples-label">Fictional drafts:</span>
-              <button type="button" class="chip" data-sample="demo">Demo ad</button>
-              <button type="button" class="chip" data-sample="direct">Clear conflict</button>
-              <button type="button" class="chip" data-sample="subtle">Subtle wording</button>
-              <button type="button" class="chip" data-sample="clean">Clean listing</button>
-            </div>
+            <details class="samples-drawer">
+              <summary>Try a fictional example</summary>
+              <div class="samples-row">
+                <button type="button" class="chip" data-sample="conflict">2-BR Midtown Condo (conflicts)</button>
+                <button type="button" class="chip" data-sample="subtle">1-BR North York Basement (subtle)</button>
+                <button type="button" class="chip" data-sample="clean">2-BR East York Suite (clean)</button>
+              </div>
+            </details>
 
             <label for="ad-input" class="sr-only">Rental listing text</label>
             <textarea
@@ -888,11 +907,7 @@
               placeholder="Paste your draft rental ad text here (up to 2,000 characters)..."
             ></textarea>
 
-            <div class="field-meta">
-              <label class="checkbox-label">
-                <input type="checkbox" id="shared-checkbox" />
-                <span>Tenant shares a kitchen or bathroom with the landlord or their family</span>
-              </label>
+            <div class="field-meta" style="justify-content: flex-end;">
               <span class="char-count" id="char-count">0 / 2,000</span>
             </div>
 
@@ -1034,21 +1049,14 @@
     const MAX_CHARS = 2000;
 
     const SAMPLES = {
-      demo: {
-        shared: false,
-        text: "Bright 2-bed at 123 Test Maple Ave. Adults only, ideal for young professionals. $500 damage deposit. Landlord may drop by anytime. Call 555-0100."
-      },
-      direct: {
-        shared: false,
-        text: "Spacious 2-bedroom apartment near Sheppard subway, $2,350/month including water. Adult building, not suitable for children. No ODSP or Ontario Works. Must provide proof of employment. No pets."
+      conflict: {
+        text: "Spacious 2-Bedroom Condo — 123 Test Maple Ave, Midtown\nAvailable May 1 · $2,450/month (water included, hydro extra)\n\nRenovated 850 sq ft corner unit on the 6th floor with stainless steel appliances, dishwasher, private balcony, and 1 underground parking spot. Five-minute walk to the subway, groceries, and cafes.\n\nPlease note: adult building, not suitable for children. Must provide proof of employment — no ODSP or Ontario Works. No pets. First and last month's rent required. Message 555-0142 to book a viewing."
       },
       subtle: {
-        shared: false,
-        text: "Bright 1-bedroom basement suite near Yonge and Finch, $1,750/month. Ideal for a single professional or quiet couple. Not soundproof. Guarantor required for students and newcomers. Rent must not exceed 30% of income."
+        text: "Bright 1-Bedroom Lower-Level Suite — 48 Fictional Oak St, North York\nAvailable June 1 · $1,750/month including heat and water\n\nFreshly painted basement apartment with private side entrance, updated kitchen cabinets, full 4-piece bath, and shared laundry on site. Short walk to Finch Station, parks, and library.\n\nIdeal for a single professional or quiet couple. Building is not soundproof. Guarantor required for students and newcomers. Rent must not exceed 30% of income. Call 555-0188 for details."
       },
       clean: {
-        shared: false,
-        text: "Bright 1-bedroom basement apartment with updated kitchen, full bathroom, and shared laundry in a 4-unit building. $1,750/month including heat and water. 12-month lease, 1 parking spot, step-free entry. Five minutes to subway and parks. Service animals are always welcome. All applicants reviewed fairly using references, credit history, and ability to cover rent."
+        text: "Sunny 2-Bedroom Apartment — 210 Sample Birch Rd, East York\nAvailable May 1 · $2,350/month including heat and water (hydro extra)\n\nWell-maintained 2-bedroom, 1-bath suite in a quiet 6-unit low-rise with step-free ground-floor entrance, updated kitchen, in-suite laundry, and 1 assigned parking spot. 12-month lease, then month-to-month. Two blocks from TTC bus routes, elementary schools, and local shops.\n\nService animals are always welcome. All applicants are reviewed consistently using rental references, credit history, and confirmation of ability to cover rent. Contact 555-0195 to schedule a visit."
       }
     };
 
@@ -1536,24 +1544,24 @@
       btn.addEventListener("click", () => {
         const s = SAMPLES[btn.dataset.sample];
         $("ad-input").value = s.text;
-        $("shared-checkbox").checked = s.shared;
         updateCharCount($("ad-input"), $("char-count"));
+        const drawer = btn.closest("details");
+        if (drawer) drawer.open = false;
       });
     });
 
     $("clear-btn").addEventListener("click", () => {
       $("ad-input").value = "";
-      $("shared-checkbox").checked = false;
       updateCharCount($("ad-input"), $("char-count"));
       $("ad-input").focus();
     });
 
-    $("check-btn").addEventListener("click", () => executeCheck($("ad-input").value, $("shared-checkbox").checked, 1));
+    $("check-btn").addEventListener("click", () => executeCheck($("ad-input").value, false, 1));
     $("recheck-btn").addEventListener("click", () => {
       const updated = $("revise-input").value;
       $("ad-input").value = updated;
       updateCharCount($("ad-input"), $("char-count"));
-      executeCheck(updated, state.shared, 2);
+      executeCheck(updated, false, 2);
     });
 
     $("rtab-legal").addEventListener("click", () => setResultTab("legal"));

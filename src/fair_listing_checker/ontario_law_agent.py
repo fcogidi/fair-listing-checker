@@ -1,12 +1,16 @@
-"""LangChain Agentic RAG reviewer for Ontario rental housing adverts.
+"""Single-pass grounded RAG reviewer for Ontario rental housing adverts.
 
-Features:
-- Local disk cache (ontario_law_cache.json) of official Ontario Human Rights
-  Commission (OHRC) & Ontario Human Rights Code rental housing pages so
-  retrieval takes milliseconds and survives library Wi-Fi hiccups.
-- Batched LangChain tool (`search_ontario_rental_law`) so the agent can look up
-  all relevant Ontario rules in 1 tool call instead of 5-7 sequential turns.
-- OpenRouter + google/gemini-4-hydrogen via langchain-openai.
+Architecture:
+- Pre-cached official OHRC rental housing pages (ontario_law_cache.json) loaded
+  into memory at startup so retrieval takes ~1-2 ms and survives Wi-Fi drops.
+- Static system prompt containing the full OHRC Fair Rental Ad Fact Sheet
+  (~1,475 tokens) so provider prefix caching applies across requests.
+- Fast local keyword/topic retrieval pulls up to 4 targeted excerpts from the
+  other 4 cached OHRC policy chapters per advert.
+- One direct OpenRouter chat completion call (reusing an HTTP keep-alive
+  session) replaces the multi-turn LangChain tool-calling loop.
+- Deterministic Python span alignment computes exact [start, end] offsets for
+  every flagged phrase.
 """
 
 from datetime import datetime, timezone
@@ -19,10 +23,6 @@ import time
 from typing import Any
 
 from bs4 import BeautifulSoup
-from langchain.agents import create_agent
-from langchain_core.messages import AIMessage, ToolMessage
-from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
 import requests
 
 DEFAULT_MODEL = "google/gemini-4-hydrogen"
@@ -80,14 +80,76 @@ ONTARIO_LAW_SOURCES = {
     },
 }
 
+_ALLOWED_URLS = {info["url"] for info in ONTARIO_LAW_SOURCES.values()} | {
+    "https://www.ontario.ca/laws/statute/90h19",
+    "https://www.ontario.ca/laws/regulation/980290",
+}
+
 _DOC_CACHE: dict[str, dict[str, Any]] = {}
 _CACHE_META: dict[str, Any] = {"source": "unloaded", "cached_at": None, "doc_count": 0}
+_HTTP_SESSION = requests.Session()
 
 _STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "are", "was", "were",
     "have", "has", "had", "not", "but", "can", "may", "will", "should", "must",
     "about", "into", "onto", "your", "their", "they", "them", "who", "what",
     "when", "where", "which", "how", "ontario", "rental", "housing", "law",
+    "unit", "bedroom", "apartment", "month", "near", "bright", "clean", "call",
+}
+
+# Topic triggers augment raw ad tokens so subtle phrasing still pulls the right chapter chunks.
+_TOPIC_HINTS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\b(kid|child|children|adult|family|families|soundproof|noisy|little ones|quiet)\b", re.I),
+     "family status children adult building soundproof"),
+    (re.compile(r"\b(odsp|welfare|assistance|employ|working|job|9-to-5|income|30%|ratio|credit|guarantor|cosign|co-sign)\b", re.I),
+     "public assistance income credit history guarantor 290/98 ratio"),
+    (re.compile(r"\b(pet|dog|cat|animal|wheelchair|disab|accessib)\b", re.I),
+     "disability service animal guide dog duty to accommodate"),
+    (re.compile(r"\b(citizen|newcomer|immigrant|canadian|origin|english|accent|race|black|indigenous|religion|christian|muslim|halal)\b", re.I),
+     "citizenship place of origin race creed newcomers"),
+    (re.compile(r"\b(female|male|women|men|girl|boy|lgbt|gay|lesbian|trans|couple|single|married|student|senior|mature|young)\b", re.I),
+     "sex marital status age sexual orientation gender identity student"),
+]
+
+_RESPONSE_SCHEMA: dict[str, Any] = {
+    "name": "ontario_rental_ad_review",
+    "strict": True,
+    "schema": {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "status": {"type": "string", "enum": ["pass", "flagged"]},
+            "overall_observation": {"type": "string"},
+            "findings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "properties": {
+                        "phrase": {"type": "string"},
+                        "severity": {"type": "string", "enum": ["direct", "subtle"]},
+                        "ground": {"type": "string"},
+                        "observation": {"type": "string"},
+                        "citation_label": {"type": "string"},
+                        "citation_url": {"type": "string"},
+                        "source_excerpt": {"type": "string"},
+                        "suggested_rewrite": {"type": "string"},
+                    },
+                    "required": [
+                        "phrase",
+                        "severity",
+                        "ground",
+                        "observation",
+                        "citation_label",
+                        "citation_url",
+                        "source_excerpt",
+                        "suggested_rewrite",
+                    ],
+                },
+            },
+        },
+        "required": ["status", "overall_observation", "findings"],
+    },
 }
 
 
@@ -109,7 +171,7 @@ def _clean_html_to_chunks(html: str) -> tuple[str, list[dict[str, str]]]:
     buffer: list[str] = []
     buffer_len = 0
 
-    def flush():
+    def flush() -> None:
         nonlocal buffer, buffer_len
         if buffer:
             text = "\n".join(buffer).strip()
@@ -140,10 +202,10 @@ def _clean_html_to_chunks(html: str) -> tuple[str, list[dict[str, str]]]:
 
 def _fetch_remote_document(doc_id: str) -> dict[str, Any]:
     meta = ONTARIO_LAW_SOURCES[doc_id]
-    resp = requests.get(
+    resp = _HTTP_SESSION.get(
         meta["url"],
         timeout=15,
-        headers={"User-Agent": "FairRentalAdChecker-HackathonPrototype/1.0"},
+        headers={"User-Agent": "FairListingChecker-HackathonPrototype/1.0"},
     )
     resp.raise_for_status()
     full_text, chunks = _clean_html_to_chunks(resp.text)
@@ -211,160 +273,122 @@ def load_or_warm_cache(force_refresh: bool = False) -> dict[str, Any]:
     return meta
 
 
-def _get_doc(doc_id: str) -> dict[str, Any]:
-    if doc_id not in _DOC_CACHE:
-        load_or_warm_cache(force_refresh=False)
-    if doc_id not in _DOC_CACHE:
-        _DOC_CACHE[doc_id] = _fetch_remote_document(doc_id)
-        _save_disk_cache()
-    return _DOC_CACHE[doc_id]
-
-
 def _tokenize(text: str) -> list[str]:
     tokens = re.findall(r"[a-z0-9]+", text.lower())
     return [t for t in tokens if len(t) >= 2 and t not in _STOPWORDS]
 
 
-def _search_single_query(query: str, target_ids: list[str], top_k: int = 2) -> list[dict[str, Any]]:
-    query_tokens = _tokenize(query)
-    query_lower = query.lower().strip()
-    scored_results = []
+def _retrieve_supporting_excerpts(text: str, shared: bool, top_k: int = 4) -> list[dict[str, str]]:
+    """Fast local retrieval (~1-2 ms) across the 4 supplemental OHRC policy chapters."""
+    hint_terms = [terms for pat, terms in _TOPIC_HINTS if pat.search(text)]
+    if shared:
+        hint_terms.append("shared accommodation bathroom kitchen owner family section 21")
 
-    for tid in target_ids:
-        doc = _get_doc(tid)
+    query_tokens = list(dict.fromkeys(_tokenize(text + " " + " ".join(hint_terms))))
+    if not query_tokens:
+        return []
+
+    scored: list[tuple[float, dict[str, str]]] = []
+    for doc_id in (
+        "ohrc_code_section",
+        "ohrc_identifying_discrimination",
+        "ohrc_duty_to_accommodate",
+        "ohrc_policy_overview",
+    ):
+        doc = _DOC_CACHE.get(doc_id)
+        if not doc:
+            continue
         for chunk in doc["chunks"]:
             haystack = f"{chunk['heading']} {chunk['text']}".lower()
             score = 0.0
-            if query_lower and query_lower in haystack:
-                score += 10.0
-            matched_tokens = 0
+            matched = 0
             for tok in query_tokens:
-                count = haystack.count(tok)
-                if count > 0:
-                    matched_tokens += 1
-                    score += min(count, 4) * 1.5
-            if matched_tokens > 1:
-                score += matched_tokens * 1.2
+                cnt = haystack.count(tok)
+                if cnt > 0:
+                    matched += 1
+                    score += min(cnt, 3) * 1.5
+            if matched > 1:
+                score += matched * 1.2
             if score > 0:
-                scored_results.append(
-                    {
-                        "score": round(score, 2),
-                        "doc_id": doc["doc_id"],
-                        "source_title": doc["title"],
-                        "source_url": doc["url"],
-                        "section_heading": chunk["heading"],
-                        "excerpt": chunk["text"][:650],
-                    }
+                scored.append(
+                    (
+                        score,
+                        {
+                            "source_title": doc["title"],
+                            "source_url": doc["url"],
+                            "section_heading": chunk["heading"],
+                            "excerpt": chunk["text"][:650],
+                        },
+                    )
                 )
 
-    scored_results.sort(key=lambda x: x["score"], reverse=True)
-    return scored_results[:top_k]
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [item for _, item in scored[:top_k]]
 
 
-@tool
-def search_ontario_rental_law(queries: list[str], doc_id: str = "all") -> str:
-    """Search the locally cached official Ontario Human Rights Commission & Ontario Human Rights Code rental housing documents in ONE batched call.
+def _build_system_prompt() -> str:
+    factsheet = _DOC_CACHE.get("ohrc_fair_ad_factsheet", {})
+    factsheet_text = factsheet.get("full_text", "").strip()
+    factsheet_url = ONTARIO_LAW_SOURCES["ohrc_fair_ad_factsheet"]["url"]
 
-    Args:
-        queries: List of 1 to 6 focused search queries covering every potential issue in the advert (for example: ["sexual orientation LGBT", "race colour", "family status children", "disability accommodation", "shared kitchen bathroom exception"]).
-        doc_id: "all" to search all 5 official Ontario sources, or one specific doc_id: ohrc_fair_ad_factsheet, ohrc_code_section, ohrc_identifying_discrimination, ohrc_duty_to_accommodate, ohrc_policy_overview.
-    """
-    if isinstance(queries, str):
-        queries = [queries]
-    cleaned_queries = [str(q).strip() for q in queries if str(q).strip()][:6]
-    if not cleaned_queries:
-        return json.dumps({"error": "Provide at least one search query."})
+    return f"""You review draft Ontario rental housing advertisements against published Ontario Human Rights Commission (OHRC) guidance (educational prototype, NOT legal advice).
 
-    if doc_id == "all":
-        target_ids = list(ONTARIO_LAW_SOURCES.keys())
-    elif doc_id in ONTARIO_LAW_SOURCES:
-        target_ids = [doc_id]
-    else:
-        return json.dumps(
-            {
-                "error": f"Unknown doc_id '{doc_id}'. Valid values: 'all' or {list(ONTARIO_LAW_SOURCES.keys())}"
-            }
-        )
+PRIMARY OFFICIAL SOURCE ({factsheet_url}):
+{factsheet_text}
 
-    load_or_warm_cache(force_refresh=False)
-    top_k = 2 if len(cleaned_queries) > 1 else 4
-    batched_results = []
-    for q in cleaned_queries:
-        batched_results.append(
-            {
-                "query": q,
-                "results": _search_single_query(q, target_ids, top_k=top_k),
-            }
-        )
+STATUTORY REFERENCE NOTES:
+- Ontario Human Rights Code, R.S.O. 1990, c. H.19, s. 2(1) covers 16 protected grounds: race, ancestry, place of origin, colour, ethnic origin, citizenship, creed, sex, sexual orientation, gender identity, gender expression, age, marital status, family status, disability, and receipt of public assistance.
+- Section 13(1) prohibits publishing or displaying a notice, sign, or representation indicating an intention to discriminate.
+- Section 21(1) exempts shared accommodation where the tenant shares a bathroom or kitchen with the owner or owner's family.
+- Ontario Regulation 290/98 governs permissible tenant screening (credit checks, rental history, income info alongside credit/rental history, equal guarantor rules; no rent-to-income ratios such as 30% cut-offs outside subsidized housing).
 
-    return json.dumps(
-        {
-            "cache_source": _CACHE_META.get("source"),
-            "cached_at": _CACHE_META.get("cached_at"),
-            "searches": batched_results,
-        },
-        ensure_ascii=False,
-    )
+INSTRUCTIONS:
+1. Inspect ONLY the rental ad text against the primary OHRC source above and any supplemental official excerpts provided in the user message.
+2. Flag every direct restriction ("direct") and subtle or accidental preference ("subtle") that conflicts with the OHRC guidance.
+3. Do NOT flag non-human-rights items that are outside the OHRC sources (such as damage deposits or landlord entry notice, which belong to a separate Residential Tenancies Act check).
+4. If shared_kitchen_or_bathroom_with_landlord is true, still identify phrases that would normally conflict while clearly noting the s. 21(1) exception in overall_observation.
+5. Each "phrase" MUST be an exact verbatim substring copied character-for-character from advert_description.
+6. Each "citation_url" MUST be one of the exact official URLs provided in the prompt or supplemental excerpts.
+7. Each "source_excerpt" MUST be a short verbatim quote (1-2 sentences) from the provided OHRC text.
+8. Keep observation and suggested_rewrite concise (1-2 plain sentences each).
+9. If the ad describes only the unit with no human-rights conflicts, return status "pass" and findings [].
+10. Return ONLY valid JSON matching the required schema."""
 
 
-@tool
-def fetch_ontario_law_document(doc_id: str) -> str:
-    """Read the full cached text (up to 5,500 chars) of one official Ontario rental housing law document.
+def _find_phrase_span(text: str, phrase: str, used: list[tuple[int, int]]) -> tuple[int, int] | None:
+    target = phrase.strip()
+    if not target:
+        return None
 
-    Valid doc_ids: ohrc_fair_ad_factsheet, ohrc_code_section, ohrc_identifying_discrimination,
-    ohrc_duty_to_accommodate, ohrc_policy_overview.
-    """
-    if doc_id not in ONTARIO_LAW_SOURCES:
-        return json.dumps(
-            {"error": f"Unknown doc_id '{doc_id}'. Valid values: {list(ONTARIO_LAW_SOURCES.keys())}"}
-        )
-    doc = _get_doc(doc_id)
-    return json.dumps(
-        {
-            "doc_id": doc["doc_id"],
-            "source_title": doc["title"],
-            "source_url": doc["url"],
-            "content": doc["full_text"][:5500],
-        },
-        ensure_ascii=False,
-    )
+    # 1. Exact or case-insensitive substring search
+    lower_text = text.lower()
+    lower_target = target.lower()
+    start_from = 0
+    while start_from < len(lower_text):
+        idx = lower_text.find(lower_target, start_from)
+        if idx == -1:
+            break
+        end = idx + len(target)
+        if not any(idx < u_end and end > u_start for u_start, u_end in used):
+            return (idx, end)
+        start_from = idx + 1
 
-
-_SOURCE_INDEX_SUMMARY = "\n".join(
-    f"- {doc_id}: {info['title']} ({info['url']})"
-    for doc_id, info in ONTARIO_LAW_SOURCES.items()
-)
-
-AGENT_SYSTEM_PROMPT = f"""You are a fast LangChain Agentic RAG reviewer for Ontario rental housing adverts (educational hackathon prototype — NOT legal advice).
-
-Available locally cached official Ontario sources:
-{_SOURCE_INDEX_SUMMARY}
-
-Workflow (keep it fast — aim for 1 tool call total):
-1. Read the made-up advert carefully and identify all potentially conflicting phrases (open or subtle exclusions, ideal-tenant preferences, income/employment/credit/guarantor/30% ratio requirements, no pets / service animals) and whether the shared kitchen/bathroom exception is checked.
-2. Call `search_ontario_rental_law` ONCE with a list of targeted `queries` covering every potential issue in the advert (or if the advert looks clean, 1 query like `["fair rental housing ad describe unit protected grounds"]` to verify). Do NOT call `fetch_ontario_law_document` if `search_ontario_rental_law` already returned relevant excerpts.
-3. Immediately return ONLY a single valid JSON object (no text outside JSON) grounded strictly in the passages returned by your tool:
-{{
-  "status": "pass" or "flagged",
-  "overall_observation": "2-3 plain-language sentences summarizing your observation against the retrieved Ontario rules (and noting the shared kitchen/bathroom exception if checked).",
-  "findings": [
-    {{
-      "phrase": "EXACT verbatim substring from the advert description so the UI can highlight it",
-      "ground": "Protected ground or Ontario rule from the retrieved source",
-      "observation": "Plain-language explanation grounded in the retrieved Ontario text",
-      "citation_label": "Official document title & section heading returned by the tool",
-      "citation_url": "EXACT source_url returned by the tool",
-      "source_excerpt": "Short verbatim quote (1-2 sentences) copied from the tool result supporting this flag",
-      "suggested_rewrite": "Neutral, unit-focused replacement suggestion"
-    }}
-  ]
-}}
-
-Rules:
-- Each "phrase" MUST match exact characters inside the advert description.
-- Never invent URLs, sections, or quotes not returned by your tool.
-- If the advert focuses only on the unit with no conflicting wording under the retrieved Ontario rules, return status "pass" and findings [].
-"""
+    # 2. Quote and whitespace normalized regex fallback
+    norm = re.sub(r"[\u2018\u2019]", "'", target)
+    norm = re.sub(r"[\u201C\u201D]", '"', norm)
+    norm = re.sub(r"\s+", " ", norm)
+    pattern = re.escape(norm)
+    pattern = pattern.replace(r"\ ", r"\s+")
+    pattern = pattern.replace("'", "['\u2018\u2019]")
+    pattern = pattern.replace('"', '["\u201C\u201D]')
+    try:
+        for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+            s, e = match.span()
+            if not any(s < u_end and e > u_start for u_start, u_end in used):
+                return (s, e)
+    except re.error:
+        return None
+    return None
 
 
 def _extract_json_object(raw_text: str) -> dict[str, Any]:
@@ -379,18 +403,46 @@ def _extract_json_object(raw_text: str) -> dict[str, Any]:
     return json.loads(cleaned)
 
 
-def _message_text(content: Any) -> str:
-    if isinstance(content, str):
-        return content
+def _call_openrouter(
+    cfg: dict[str, Any],
+    system_prompt: str,
+    user_prompt: str,
+) -> dict[str, Any]:
+    headers = {
+        "Authorization": f"Bearer {cfg['api_key']}",
+        "Content-Type": "application/json",
+        "X-Title": "Fair Listing Checker - Ontario Law Reviewer",
+    }
+    base_body: dict[str, Any] = {
+        "model": cfg["model"],
+        "temperature": 0.1,
+        "reasoning": {"effort": "low"},
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+
+    url = f"{cfg['base_url'].rstrip('/')}/chat/completions"
+
+    # Prefer strict JSON schema; fall back cleanly to json_object if a model rejects strict schema.
+    body_schema = {**base_body, "response_format": {"type": "json_schema", "json_schema": _RESPONSE_SCHEMA}}
+    resp = _HTTP_SESSION.post(url, headers=headers, json=body_schema, timeout=45)
+    if resp.status_code == 400:
+        body_fallback = {**base_body, "response_format": {"type": "json_object"}}
+        resp = _HTTP_SESSION.post(url, headers=headers, json=body_fallback, timeout=45)
+    resp.raise_for_status()
+    data = resp.json()
+
+    choices = data.get("choices") or []
+    if not choices:
+        raise RuntimeError(f"OpenRouter returned no choices: {data}")
+    content = choices[0].get("message", {}).get("content", "")
     if isinstance(content, list):
-        parts = []
-        for block in content:
-            if isinstance(block, str):
-                parts.append(block)
-            elif isinstance(block, dict) and block.get("type") == "text":
-                parts.append(str(block.get("text", "")))
-        return "\n".join(parts)
-    return str(content)
+        content = "\n".join(
+            block.get("text", "") for block in content if isinstance(block, dict) and block.get("type") == "text"
+        )
+    return _extract_json_object(str(content))
 
 
 def get_agent_config() -> dict[str, Any]:
@@ -402,7 +454,7 @@ def get_agent_config() -> dict[str, Any]:
     )
     return {
         "configured": bool(api_key),
-        "provider": "OpenRouter (LangChain Agentic RAG)" if api_key else None,
+        "provider": "OpenRouter (Single-Pass Grounded RAG)" if api_key else None,
         "model": model if api_key else None,
         "api_key": api_key,
         "base_url": OPENROUTER_BASE_URL,
@@ -420,122 +472,82 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
 
     load_or_warm_cache(force_refresh=False)
 
-    llm = ChatOpenAI(
-        model=cfg["model"],
-        api_key=cfg["api_key"],
-        base_url=cfg["base_url"],
-        temperature=0.1,
-        extra_body={"reasoning": {"effort": "low"}},
-        default_headers={
-            "X-Title": "Fair Rental Ad Checker - Ontario Law Agentic RAG",
-        },
+    ad_text = str(payload.get("text", "")).strip()
+    shared = bool(payload.get("shared", False))
+
+    t_ret0 = time.perf_counter()
+    excerpts = _retrieve_supporting_excerpts(ad_text, shared=shared, top_k=4)
+    retrieval_ms = int((time.perf_counter() - t_ret0) * 1000)
+
+    system_prompt = _build_system_prompt()
+    user_payload: dict[str, Any] = {
+        "shared_kitchen_or_bathroom_with_landlord": shared,
+        "advert_description": ad_text,
+        "supplemental_official_excerpts": excerpts,
+    }
+    for optional_key in ("title", "rent", "area"):
+        val = str(payload.get(optional_key, "")).strip()
+        if val:
+            user_payload[optional_key] = val
+
+    parsed = _call_openrouter(
+        cfg=cfg,
+        system_prompt=system_prompt,
+        user_prompt=json.dumps(user_payload, ensure_ascii=False),
     )
 
-    tools = [
-        search_ontario_rental_law,
-        fetch_ontario_law_document,
-    ]
-
-    agent = create_agent(
-        model=llm,
-        tools=tools,
-        system_prompt=AGENT_SYSTEM_PROMPT,
-    )
-
-    user_prompt = json.dumps(
-        {
-            "title": str(payload.get("title", "")).strip(),
-            "rent": str(payload.get("rent", "")).strip(),
-            "area": str(payload.get("area", "")).strip(),
-            "shared_kitchen_or_bathroom_with_landlord": bool(payload.get("shared", False)),
-            "advert_description": str(payload.get("text", "")).strip(),
-        },
-        ensure_ascii=False,
-    )
-
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": user_prompt}]},
-        config={"recursion_limit": 8},
-    )
-
-    messages = result.get("messages", [])
-    agent_trace: list[dict[str, Any]] = []
-    sources_consulted: dict[str, str] = {}
-
-    for msg in messages:
-        if isinstance(msg, AIMessage) and getattr(msg, "tool_calls", None):
-            for tc in msg.tool_calls:
-                agent_trace.append(
-                    {
-                        "tool": tc.get("name", ""),
-                        "args": tc.get("args", {}),
-                    }
-                )
-        elif isinstance(msg, ToolMessage):
-            raw_tool_out = _message_text(msg.content)
-            try:
-                parsed_out = json.loads(raw_tool_out)
-                if isinstance(parsed_out, dict):
-                    if "source_url" in parsed_out and "source_title" in parsed_out:
-                        sources_consulted[parsed_out["source_url"]] = parsed_out["source_title"]
-                    for search_group in parsed_out.get("searches", []) or []:
-                        for item in search_group.get("results", []) or []:
-                            if item.get("source_url"):
-                                sources_consulted[item["source_url"]] = item.get(
-                                    "source_title", item["source_url"]
-                                )
-            except Exception:
-                pass
-
-    final_ai_text = ""
-    for msg in reversed(messages):
-        if isinstance(msg, AIMessage):
-            txt = _message_text(msg.content).strip()
-            if txt:
-                final_ai_text = txt
-                break
-
-    parsed = _extract_json_object(final_ai_text)
-    allowed_urls = {info["url"] for info in ONTARIO_LAW_SOURCES.values()}
     fallback_url = ONTARIO_LAW_SOURCES["ohrc_fair_ad_factsheet"]["url"]
+    used_spans: list[tuple[int, int]] = []
+    findings: list[dict[str, Any]] = []
 
-    findings = []
     for item in parsed.get("findings", []) or []:
         phrase = str(item.get("phrase", "")).strip()
         if not phrase:
             continue
         url = str(item.get("citation_url", "")).strip()
-        if url not in allowed_urls:
+        if url not in _ALLOWED_URLS:
             url = fallback_url
-        findings.append(
-            {
-                "phrase": phrase,
-                "ground": str(item.get("ground", "Ontario Human Rights Code")).strip(),
-                "observation": str(item.get("observation", "")).strip(),
-                "citation_label": str(
-                    item.get("citation_label", "OHRC: Writing a fair rental housing ad (fact sheet)")
-                ).strip(),
-                "citation_url": url,
-                "source_excerpt": str(item.get("source_excerpt", "")).strip(),
-                "suggested_rewrite": str(item.get("suggested_rewrite", "")).strip(),
-            }
-        )
+
+        span = _find_phrase_span(ad_text, phrase, used_spans)
+        finding: dict[str, Any] = {
+            "phrase": ad_text[span[0]:span[1]] if span else phrase,
+            "severity": "subtle" if item.get("severity") == "subtle" else "direct",
+            "ground": str(item.get("ground", "Ontario Human Rights Code")).strip(),
+            "observation": str(item.get("observation", "")).strip(),
+            "citation_label": str(
+                item.get("citation_label", "OHRC: Writing a fair rental housing ad (fact sheet)")
+            ).strip(),
+            "citation_url": url,
+            "source_excerpt": str(item.get("source_excerpt", "")).strip(),
+            "suggested_rewrite": str(item.get("suggested_rewrite", "")).strip(),
+        }
+        if span:
+            used_spans.append(span)
+            finding["start"] = span[0]
+            finding["end"] = span[1]
+        findings.append(finding)
+
+    sources_map: dict[str, str] = {
+        fallback_url: ONTARIO_LAW_SOURCES["ohrc_fair_ad_factsheet"]["title"]
+    }
+    for ex in excerpts:
+        sources_map[ex["source_url"]] = ex["source_title"]
 
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
-    status = "flagged" if findings else ("pass" if parsed.get("status") == "pass" else "pass")
+    status = "flagged" if findings else "pass"
     return {
         "mode": "ai",
         "provider": cfg["provider"],
         "model": cfg["model"],
         "status": status,
         "elapsed_ms": elapsed_ms,
+        "retrieval_ms": retrieval_ms,
         "cache_source": _CACHE_META.get("source"),
         "cached_at": _CACHE_META.get("cached_at"),
         "overall_observation": str(parsed.get("overall_observation", "")).strip(),
         "findings": findings,
-        "agent_trace": agent_trace,
         "sources_consulted": [
-            {"title": title, "url": url} for url, title in sources_consulted.items()
+            {"title": title, "url": url} for url, title in sources_map.items()
         ],
     }
 
