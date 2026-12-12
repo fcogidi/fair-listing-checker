@@ -13,6 +13,7 @@ Architecture:
   every flagged phrase.
 """
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import json
 import os
@@ -24,6 +25,9 @@ from typing import Any
 
 from bs4 import BeautifulSoup
 import requests
+
+from fairly.cloudflare_scoring import evaluate_with_cloudflare
+from fairly.scoring import load_rubric, score_listing
 
 DEFAULT_MODEL = "google/gemini-4-hydrogen"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
@@ -120,6 +124,7 @@ _RESPONSE_SCHEMA: dict[str, Any] = {
         "properties": {
             "status": {"type": "string", "enum": ["pass", "flagged"]},
             "overall_observation": {"type": "string"},
+            "suggested_copy": {"type": "string"},
             "findings": {
                 "type": "array",
                 "items": {
@@ -148,7 +153,7 @@ _RESPONSE_SCHEMA: dict[str, Any] = {
                 },
             },
         },
-        "required": ["status", "overall_observation", "findings"],
+        "required": ["status", "overall_observation", "suggested_copy", "findings"],
     },
 }
 
@@ -352,7 +357,11 @@ INSTRUCTIONS:
 7. Each "source_excerpt" MUST be a short verbatim quote (1-2 sentences) from the provided OHRC text.
 8. Keep observation and suggested_rewrite concise (1-2 plain sentences each).
 9. If the ad describes only the unit with no human-rights conflicts, return status "pass" and findings [].
-10. Return ONLY valid JSON matching the required schema."""
+10. Always write "suggested_copy": a compliant, plain-language, market-competitive rewrite of the listing with a short headline line and 2-3 readable paragraphs (roughly 70-180 words, concise sentences).
+    - Remove or neutrally reframe every flagged phrase (e.g., replace "No pets" with "Service animals are always welcome"; replace employment-only rules with neutral screening applied fairly to all applicants).
+    - NEVER invent property facts not present in advert_description (do not make up rent, utilities, parking, laundry, transit, or renovations).
+    - For missing high-value details listed in missing_rubric_tips, add concise bracketed placeholders like [add monthly rent] or [add utilities included/extra] so the advertiser can fill them in.
+11. Return ONLY valid JSON matching the required schema."""
 
 
 def _find_phrase_span(text: str, phrase: str, used: list[tuple[int, int]]) -> tuple[int, int] | None:
@@ -411,7 +420,7 @@ def _call_openrouter(
     headers = {
         "Authorization": f"Bearer {cfg['api_key']}",
         "Content-Type": "application/json",
-        "X-Title": "Fair Listing Checker - Ontario Law Reviewer",
+        "X-Title": "Fairly - Ontario Law Reviewer",
     }
     base_body: dict[str, Any] = {
         "model": cfg["model"],
@@ -477,12 +486,14 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
 
     t_ret0 = time.perf_counter()
     excerpts = _retrieve_supporting_excerpts(ad_text, shared=shared, top_k=4)
+    pre_score = score_listing(ad_text, compliance_flags_count=0, use_cloudflare=False)
     retrieval_ms = int((time.perf_counter() - t_ret0) * 1000)
 
     system_prompt = _build_system_prompt()
     user_payload: dict[str, Any] = {
         "shared_kitchen_or_bathroom_with_landlord": shared,
         "advert_description": ad_text,
+        "missing_rubric_tips": pre_score["missing_tips"],
         "supplemental_official_excerpts": excerpts,
     }
     for optional_key in ("title", "rent", "area"):
@@ -490,11 +501,17 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
         if val:
             user_payload[optional_key] = val
 
-    parsed = _call_openrouter(
-        cfg=cfg,
-        system_prompt=system_prompt,
-        user_prompt=json.dumps(user_payload, ensure_ascii=False),
-    )
+    # Run Cloudflare scoring on the original ad in parallel with the OpenRouter LLM call (0 ms extra wait).
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        f_llm = pool.submit(
+            _call_openrouter,
+            cfg,
+            system_prompt,
+            json.dumps(user_payload, ensure_ascii=False),
+        )
+        f_cf_orig = pool.submit(evaluate_with_cloudflare, ad_text)
+        parsed = f_llm.result()
+        cf_orig = f_cf_orig.result()
 
     fallback_url = ONTARIO_LAW_SOURCES["ohrc_fair_ad_factsheet"]["url"]
     used_spans: list[tuple[int, int]] = []
@@ -533,6 +550,26 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
     for ex in excerpts:
         sources_map[ex["source_url"]] = ex["source_title"]
 
+    suggested_copy = str(parsed.get("suggested_copy", "")).strip() or ad_text
+    lower_suggested = suggested_copy.lower()
+    leaked_flags = sum(
+        1 for f in findings if f["phrase"].strip().lower() in lower_suggested
+    )
+
+    original_score = score_listing(
+        ad_text,
+        compliance_flags_count=len(findings),
+        use_cloudflare=False,
+        cf_eval=cf_orig,
+    )
+    suggested_score = score_listing(
+        suggested_copy,
+        compliance_flags_count=leaked_flags,
+        use_cloudflare=bool(cf_orig),
+    )
+    score_delta = suggested_score["total"] - original_score["total"]
+    rubric = load_rubric()
+
     elapsed_ms = int((time.perf_counter() - t0) * 1000)
     status = "flagged" if findings else "pass"
     return {
@@ -546,6 +583,11 @@ def run_ontario_law_agent(payload: dict[str, Any]) -> dict[str, Any]:
         "cached_at": _CACHE_META.get("cached_at"),
         "overall_observation": str(parsed.get("overall_observation", "")).strip(),
         "findings": findings,
+        "original_score": original_score,
+        "suggested_copy": suggested_copy,
+        "suggested_score": suggested_score,
+        "score_delta": score_delta,
+        "rubric_sources": rubric["sources"],
         "sources_consulted": [
             {"title": title, "url": url} for url, title in sources_map.items()
         ],

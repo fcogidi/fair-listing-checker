@@ -1,4 +1,4 @@
-# Fair Listing Checker
+# Fairly
 
 An educational tool that reviews a draft Ontario rental ad against published Ontario Human Rights Commission (OHRC) guidance, shows which phrases conflict with the Ontario *Human Rights Code*, and suggests neutral wording the advertiser can use instead.
 
@@ -9,7 +9,7 @@ Built at the TPL AI for Digital Rights Hackathon on Saturday, December 12, 2026,
 ## How the review works
 
 1. **Paste ad.** Paste a made-up rental listing (up to 2,000 characters) or load one of the three fictional sample drafts.
-2. **Flagged & cited.** `src/fair_listing_checker/ontario_law_agent.py` searches locally cached OHRC rental housing documents (`ontario_law_cache.json`) in one batched LangChain tool call and highlights conflicting phrases alongside clickable Ontario law citations and verbatim excerpts.
+2. **Flagged & cited.** `src/fairly/ontario_law_agent.py` retrieves locally cached OHRC rental housing documents (`ontario_law_cache.json`), flags conflicting wording with official citations, scores the ad against a fixed 100-point rubric (`listing_rubric.json`, optionally powered by Cloudflare Clef-flash and Clairic-flash), and suggests a compliant rewrite with a before/after score.
 3. **Revise & copy.** Edit flagged wording, re-check until clean, and copy the updated listing.
 
 If the model or network is unavailable, the page runs a local phrase check built from the OHRC fact sheet examples and labels the result as a quick offline check.
@@ -21,10 +21,10 @@ Requirements: [`uv`](https://docs.astral.sh/uv/) and Python 3.13 (pinned in `.py
 ```bash
 uv sync
 cp .env.example .env     # skip if you already have .env; then add your OpenRouter key
-uv run fair-listing-checker
+uv run fairly
 ```
 
-Open <http://127.0.0.1:8000>. `uv run python -m fair_listing_checker` does the same thing.
+Open <http://127.0.0.1:8000>. `uv run python -m fairly` does the same thing.
 
 `.env` lives in the repository root and is gitignored. Keep the key out of commits, chat, and slides:
 
@@ -39,26 +39,31 @@ Add a dependency with `uv add <package>`; `pyproject.toml` and `uv.lock` are the
 ## Project layout
 
 ```text
-fair-listing-checker/
+fairly/
+├── .github/workflows/pages.yml  # deploys src/fairly/static to GitHub Pages
 ├── pyproject.toml               # uv project: deps, script entry point, hatchling src layout
 ├── uv.lock                      # resolved dependency versions
 ├── .python-version              # 3.13
-├── .env.example                 # copy to .env and add your OpenRouter key
+├── .env.example                 # copy to .env and add your OpenRouter / Cloudflare keys
 ├── README.md                    # this file
 ├── AGENTS.md                    # team roster, modes, hackathon rules
 ├── LICENSE
 ├── slides/
 │   └── AGENTS.md                # slide spec; slides.html and share.txt due 4:30 PM
 └── src/
-    └── fair_listing_checker/
+    └── fairly/
         ├── __init__.py
-        ├── __main__.py            # uv run python -m fair_listing_checker
-        ├── server.py              # local HTTP server, /api/status and /api/review
-        ├── ontario_law_agent.py   # LangChain agent, batched OHRC retrieval
+        ├── __main__.py            # uv run python -m fairly
+        ├── server.py              # local HTTP server, /api/status, /api/rubric, /api/review
+        ├── ontario_law_agent.py   # single-pass grounded OHRC reviewer + rewrite
         ├── ontario_law_cache.json # pre-cached official OHRC housing pages
+        ├── scoring.py             # fixed 100-point rubric scorer
+        ├── cloudflare_scoring.py  # optional Clef-flash + Clairic-flash semantic scorer
+        ├── listing_rubric.json    # cached 5-dimension listing rubric
         └── static/
             ├── index.html         # landing page (Grace)
-            └── home.html          # 3-stage carousel checker + offline fallback
+            ├── home.html          # 3-stage carousel checker + offline fallback
+            └── sample-responses.json # cached demo responses for static GitHub Pages
 ```
 
 ## Configuration

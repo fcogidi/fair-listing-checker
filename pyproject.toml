@@ -1,5 +1,5 @@
 [project]
-name = "fair-listing-checker"
+name = "fairly"
 version = "0.1.0"
 description = "Prototype built at the TPL AI for Digital Rights Hackathon (Dec 12, 2026)"
 readme = "README.md"
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-fair-listing-checker = "fair_listing_checker.server:main"
+fairly = "fairly.server:main"
 
 [dependency-groups]
 dev = []
@@ -25,7 +25,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/fair_listing_checker"]
+packages = ["src/fairly"]
 
 [tool.uv]
 package = true

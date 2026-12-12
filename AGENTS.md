@@ -18,7 +18,7 @@ We are a six-person team with mixed technical and coding-agent experience buildi
 
 We are actively brainstorming, so the concrete idea and scope may change.
 
-- Working concept: **Fair Listing Checker** — an educational tool that reviews rental listing text against published Ontario Human Rights Commission (OHRC) housing guidance and suggests neutral, constructive rewrites for advertisers.
+- Working concept: **Fairly** (formerly Fair Listing Checker) — an educational tool that reviews rental listing text against published Ontario Human Rights Commission (OHRC) housing guidance, scores listing clarity, and suggests neutral, constructive rewrites.
 - Before building anything substantial, check `DECISIONS.md` (once created) or ask your person whether the team has locked or updated the idea.
 
 ## Team roster
@@ -59,11 +59,11 @@ Adapt how you work to `Mode` in `me.md`:
 - **Python**: Python 3.13 managed with `uv` (`pyproject.toml`, `.python-version`).
   - Add dependencies with `uv add <package>`.
   - Run scripts with `uv run python <script>`.
-  - Everything is a real package under `src/fair_listing_checker/`, so `uv run python -c "import fair_listing_checker"` works from the repo root. `uv sync` installs it in editable mode.
+  - Everything is a real package under `src/fairly/`, so `uv run python -c "import fairly"` works from the repo root. `uv sync` installs it in editable mode.
 - **Repo layout**: one source tree and one README.
-  - `src/fair_listing_checker/` — Python package (`server.py`, `ontario_law_agent.py`).
-  - `src/fair_listing_checker/static/index.html` — the single-file interface, served by `server.py`.
-  - `uv run fair-listing-checker` (or `uv run python -m fair_listing_checker`) starts it at `http://127.0.0.1:8000`.
+  - `src/fairly/` — Python package (`server.py`, `ontario_law_agent.py`, `scoring.py`, `cloudflare_scoring.py`).
+  - `src/fairly/static/` — `index.html` (landing page) and `home.html` (checker), served by `server.py` and deployed to GitHub Pages.
+  - `uv run fairly` (or `uv run python -m fairly`) starts it at `http://127.0.0.1:8000`.
   - `slides/` — presentation files. `notes/<first-name>.md` — personal drafts. `README.md` at the root is the only README; do not add per-folder READMEs.
 - **Frontend / demo**: Prefer lightweight, offline-resilient setups (such as plain HTML/CSS/JS or a minimal local web app) that run reliably on the demo laptop even if library Wi-Fi hiccups.
 - **Avoid file collisions**:

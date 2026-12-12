@@ -1,0 +1,193 @@
+{
+  "version": "1.1",
+  "name": "Fairly Ontario Rental Listing Rubric",
+  "max_total": 100,
+  "notes": "Fixed 100-point rubric aligned with Fairly's 5 landing-page score dimensions. Filtered for Ontario rules (omits prohibited US screening items such as 3x income ratios, application fees, and damage/pet deposits). Legal compliance is tracked separately alongside the quality score.",
+  "sources": [
+    {
+      "id": "ohrc_factsheet",
+      "name": "OHRC: Writing a fair rental housing ad (fact sheet)",
+      "url": "https://www.ohrc.on.ca/en/writing-fair-rental-housing-ad-fact-sheet"
+    },
+    {
+      "id": "ontario_standard_lease",
+      "name": "Government of Ontario: Guide to Ontario's standard lease",
+      "url": "https://www.ontario.ca/page/guide-ontarios-standard-lease"
+    },
+    {
+      "id": "can_plain_language",
+      "name": "Accessibility Standards Canada: CAN-ASC-3.1:2025 Plain Language Standard",
+      "url": "https://www.canada.ca/en/accessibility-standards-canada/news/2025/10/accessibility-standards-canada-publishes-canadas-first-plain-language-standard.html"
+    },
+    {
+      "id": "second_nature_guide",
+      "name": "Second Nature: What to Include in Your Rental Listing Description (Ontario-filtered)",
+      "url": "https://www.secondnature.com/blog/rental-listing-description-examples-template"
+    }
+  ],
+  "pillars": [
+    {
+      "id": "clarity_completeness",
+      "label": "Clarity and completeness",
+      "max_points": 25
+    },
+    {
+      "id": "pricing_market",
+      "label": "Pricing vs. market",
+      "max_points": 25
+    },
+    {
+      "id": "presentation",
+      "label": "Presentation",
+      "max_points": 15
+    },
+    {
+      "id": "trust_transparency",
+      "label": "Trust and transparency",
+      "max_points": 20
+    },
+    {
+      "id": "demand_fit",
+      "label": "Demand fit",
+      "max_points": 15
+    }
+  ],
+  "criteria": [
+    {
+      "id": "unit_size",
+      "pillar": "clarity_completeness",
+      "label": "Unit type or size specified",
+      "points": 7,
+      "check_type": "regex",
+      "pattern": "\\b(\\d+(?:\\.\\d+)?[- ]?(?:bed(?:room)?s?|br|bdrm|bath(?:room)?s?)|bachelor|studio|sq\\.?\\s*ft\\.?|square\\s*feet|basement|condo|townhouse|duplex|laneway|apartment|suite)\\b",
+      "tip": "Include bedroom/bathroom count, unit type, or approximate square footage.",
+      "source_id": "second_nature_guide"
+    },
+    {
+      "id": "availability_lease",
+      "pillar": "clarity_completeness",
+      "label": "Availability date and lease term stated",
+      "points": 6,
+      "check_type": "regex",
+      "pattern": "\\b(lease|month[- ]to[- ]month|12[- ]month|1[- ]year|fixed[- ]term)\\b",
+      "tip": "State the lease term clearly (for example, 12-month lease, then month-to-month).",
+      "source_id": "ontario_standard_lease"
+    },
+    {
+      "id": "neighbourhood",
+      "pillar": "clarity_completeness",
+      "label": "General neighbourhood or area named",
+      "points": 6,
+      "check_type": "regex",
+      "pattern": "\\b(toronto|north york|east york|scarborough|etobicoke|midtown|downtown|west end|east end|annex|danforth|high park|ottawa|mississauga|brampton|hamilton|london|waterloo|kitchener|markham|vaughan|yonge|sheppard|finch|bloor|queen|king|eglinton|st\\.|ave\\.?|rd\\.?|blvd\\.?|street|avenue|road|neighbourhood|neighborhood|district)\\b",
+      "tip": "Name the general neighbourhood or major intersection.",
+      "source_id": "ohrc_factsheet"
+    },
+    {
+      "id": "unit_features",
+      "pillar": "clarity_completeness",
+      "label": "Concrete unit features or upgrades described",
+      "points": 6,
+      "check_type": "regex",
+      "pattern": "\\b(renovated|updated|bright|sunny|sunlit|spacious|modern|freshly painted|hardwood|stainless|appliances?|dishwasher|kitchen|cabinets?|balcony|patio|private entrance|corner unit|floor[- ]to[- ]ceiling|natural light|closet|fireplace|backyard)\\b",
+      "tip": "Highlight tangible physical features of the unit (natural light, updated kitchen, balcony, layout).",
+      "source_id": "ohrc_factsheet"
+    },
+    {
+      "id": "monthly_rent",
+      "pillar": "pricing_market",
+      "label": "Monthly rent stated clearly",
+      "points": 15,
+      "check_type": "regex",
+      "pattern": "(?:\\$\\s?\\d[\\d,]*(?:\\.\\d{2})?\\s*(?:/|per\\s+)?(?:mo(?:nth)?|monthly)\\b|\\brent\\s*(?:is|:|of)?\\s*\\$\\s?\\d[\\d,]*|\\$\\s?\\d[\\d,]*\\s*(?:cad|dollars?)\\s*(?:/|per)\\s*(?:mo|month)\\b)",
+      "tip": "State the total monthly rent upfront (for example, $2,200/month).",
+      "source_id": "ontario_standard_lease"
+    },
+    {
+      "id": "utilities",
+      "pillar": "pricing_market",
+      "label": "Utilities included vs. extra stated",
+      "points": 10,
+      "check_type": "regex",
+      "pattern": "\\b(utilit(?:y|ies)|hydro|heat(?:ing)?|water|electric(?:ity)?|gas|internet|all[- ]inclusive)\\b",
+      "tip": "Clarify which utilities (heat, water, hydro) are included or paid separately.",
+      "source_id": "ontario_standard_lease"
+    },
+    {
+      "id": "plain_language",
+      "pillar": "presentation",
+      "label": "Plain, readable sentences (CAN-ASC-3.1 aligned)",
+      "points": 5,
+      "check_type": "readability",
+      "tip": "Use clear, concise sentences (target Grade 6-11 reading level and under 22 words per sentence).",
+      "source_id": "can_plain_language"
+    },
+    {
+      "id": "balanced_length",
+      "pillar": "presentation",
+      "label": "Informative, concise length (55-260 words)",
+      "points": 5,
+      "check_type": "length",
+      "tip": "Aim for roughly 55 to 260 words: enough detail to answer renter questions without a wall of text.",
+      "source_id": "second_nature_guide"
+    },
+    {
+      "id": "clean_structure",
+      "pillar": "presentation",
+      "label": "Scannable formatting (paragraphs, no ALL-CAPS shouting)",
+      "points": 5,
+      "check_type": "structure",
+      "tip": "Break the listing into a short headline and 2-3 readable blocks; avoid excessive ALL-CAPS.",
+      "source_id": "can_plain_language"
+    },
+    {
+      "id": "zero_compliance_flags",
+      "pillar": "trust_transparency",
+      "label": "No Ontario Human Rights Code wording conflicts",
+      "points": 10,
+      "check_type": "compliance_clear",
+      "tip": "Remove any exclusionary or ideal-tenant wording so all qualified renters feel welcome to apply.",
+      "source_id": "ohrc_factsheet"
+    },
+    {
+      "id": "viewing_cta",
+      "pillar": "trust_transparency",
+      "label": "Clear next step to view or apply",
+      "points": 5,
+      "check_type": "regex",
+      "pattern": "\\b(viewing|visit|tour|apply|application|inquire|contact|message|call|email|schedule|book|references?|credit check|credit history|rental history)\\b",
+      "tip": "Tell prospective tenants how to book a viewing and what standard screening applies to everyone.",
+      "source_id": "second_nature_guide"
+    },
+    {
+      "id": "accessibility_service_animals",
+      "pillar": "trust_transparency",
+      "label": "Accessibility or service-animal clarity noted",
+      "points": 5,
+      "check_type": "regex",
+      "pattern": "\\b(service animals?|guide dogs?|accessible|step[- ]free|elevator|ramp|ground[- ]floor|wide doorways?|roll[- ]in|stairs only|walk[- ]up)\\b",
+      "tip": "Note physical access details (step-free, elevator, stairs) and/or state that service animals are welcome.",
+      "source_id": "ohrc_factsheet"
+    },
+    {
+      "id": "amenities",
+      "pillar": "demand_fit",
+      "label": "Practical amenities noted (laundry, parking, storage, AC)",
+      "points": 8,
+      "check_type": "regex",
+      "pattern": "\\b(laundry|washer|dryer|in[- ]suite|ensuite|parking|garage|driveway|bike storage|storage|locker|gym|fitness|elevator|air conditioning|a/c|central air|heat pump|yard)\\b",
+      "tip": "List high-value day-to-day amenities such as laundry, parking, storage, or air conditioning.",
+      "source_id": "second_nature_guide"
+    },
+    {
+      "id": "nearby_highlights",
+      "pillar": "demand_fit",
+      "label": "Nearby transit or neighbourhood services noted",
+      "points": 7,
+      "check_type": "regex",
+      "pattern": "\\b(subway|ttc|bus|transit|station|go train|lrt|streetcar|park|parks|grocery|groceries|shops?|shopping|schools?|university|campus|library|community centre|community center|cafes?|restaurants?|clinics?|bike lanes?)\\b",
+      "tip": "Note nearby transit routes, parks, grocery stores, schools, or community services.",
+      "source_id": "ohrc_factsheet"
+    }
+  ]
+}

@@ -831,6 +831,137 @@
       margin-bottom: 0;
     }
 
+    /* Landing-page consistent score strip & breakdown */
+    .score-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .score-strip { grid-template-columns: 1fr; }
+    }
+
+    .summary-card {
+      border: 1px solid #D3E0E3;
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #F6F8F9;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .summary-card.is-score {
+      background: #1C5663;
+      border-color: #1C5663;
+      color: #fff;
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .summary-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      color: var(--ink-secondary);
+    }
+
+    .summary-card.is-score .summary-kicker {
+      color: #CDECF3;
+    }
+
+    .summary-value {
+      font-family: 'Space Grotesk', var(--font-sans);
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .summary-value.is-bad { color: #A1261B; }
+    .summary-value.is-ok { color: #14602A; }
+
+    .score-big {
+      font-family: 'Space Grotesk', var(--font-sans);
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+
+    .score-delta-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #E8F6FA;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    .api-notice {
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #FFF6DB;
+      border: 1px solid #F1D48A;
+      color: #6B4200;
+      font-size: 0.84rem;
+    }
+
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pillar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .pillar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.86rem;
+    }
+
+    .pillar-head span:first-child { font-weight: 600; }
+    .pillar-head span:last-child {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+    }
+
+    .pillar-track {
+      height: 8px;
+      background: #E1EAEC;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .pillar-fill {
+      height: 8px;
+      background: #3CB6D3;
+      border-radius: 6px;
+    }
+
+    .rewrite-preview {
+      background: #F6F8F9;
+      border: 1px solid #D3E0E3;
+      border-radius: 10px;
+      padding: 14px 16px;
+      white-space: pre-wrap;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      margin: 12px 0;
+    }
+
     @media (max-width: 640px) {
       .card { padding: 20px; }
     }
@@ -924,12 +1055,12 @@
           <div class="coverage" aria-label="What Fairly checks">
             <div class="coverage-card">
               <span class="tag tag-today">Checked today</span>
-              <h2>Ontario Human Rights Code wording</h2>
+              <h2>Ontario Human Rights Code &amp; listing score</h2>
               <ul>
-                <li>Family status and age exclusions</li>
-                <li>Receipt of public assistance and income screening</li>
-                <li>Disability and service animals</li>
-                <li>Every flag cites the source and suggests a fix</li>
+                <li>Family status, age, disability, and public assistance wording</li>
+                <li>Every flag cites the OHRC source and suggests a fix</li>
+                <li>100-point listing score across Fairly's 5 dimensions</li>
+                <li>Compliant rewrite with before/after score comparison</li>
               </ul>
             </div>
             <div class="coverage-card">
@@ -938,7 +1069,7 @@
               <ul>
                 <li>Residential Tenancies Act: deposits and entry notice</li>
                 <li>Upload a file or paste a listing link</li>
-                <li>Full ad rewrites and a listing score</li>
+                <li>Live local rent-price comparables</li>
               </ul>
             </div>
           </div>
@@ -963,12 +1094,15 @@
             </div>
 
             <div id="slide2-content">
+              <div id="api-notice-slot"></div>
+              <div id="score-strip" class="score-strip"></div>
               <div id="exception-slot"></div>
               <div id="annotated-doc" class="doc-box"></div>
 
               <div class="result-tabs" role="tablist" aria-label="Result categories" id="result-tabs">
                 <button type="button" class="result-tab" role="tab" id="rtab-legal" aria-selected="true">Legal conflicts</button>
-                <button type="button" class="result-tab" role="tab" id="rtab-tips" aria-selected="false">Missing details (tips)</button>
+                <button type="button" class="result-tab" role="tab" id="rtab-score" aria-selected="false">Score breakdown</button>
+                <button type="button" class="result-tab" role="tab" id="rtab-rewrite" aria-selected="false">Suggested copy</button>
               </div>
 
               <div id="citation-panel" class="cite-panel"></div>
@@ -988,8 +1122,9 @@
               <div class="slide-head">
                 <div>
                   <h2>Revise flagged phrases</h2>
-                  <p>Select a flagged phrase to jump to it or apply a neutral change, then re-check.</p>
+                  <p>Select a flagged phrase to edit, or load the suggested compliant rewrite, then re-check.</p>
                 </div>
+                <button type="button" class="btn btn-sm" id="load-suggested-btn" hidden>Use suggested rewrite</button>
               </div>
 
               <div id="fix-bar" class="fix-bar"></div>
@@ -1012,7 +1147,10 @@
             <div id="s3-clean-mode" hidden>
               <div class="slide-head">
                 <div>
-                  <span class="status-pill is-ok" style="margin-bottom:10px;">No legal conflicts flagged</span>
+                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+                    <span class="status-pill is-ok">Clear: 0 legal conflicts</span>
+                    <span class="status-pill is-note" id="clean-score-pill" hidden></span>
+                  </div>
                   <h2>Ready to copy</h2>
                   <p>No wording conflicted with the checked Ontario Human Rights Code guidance.</p>
                 </div>
@@ -1021,7 +1159,7 @@
               <div id="clean-copy-box" class="clean-copy-box"></div>
 
               <div class="limits-box">
-                <strong>Honest limits:</strong> Today's prototype checks Ontario Human Rights Code guidance via OHRC sources. Residential Tenancies Act checks (deposits, entry notice) and full ad rewrites are next. Educational information only, not legal advice.
+                <strong>Honest limits:</strong> Checks Ontario Human Rights Code guidance via OHRC sources and scores copy against Fairly's fixed 100-point rubric. Residential Tenancies Act checks and live market-price comparables are next. Educational information only, not legal advice.
               </div>
 
               <div class="slide-footer">
@@ -1242,7 +1380,77 @@
         .map((item) => item.label);
     }
 
-    function runFallback(text) {
+    let cachedSamplesPromise = null;
+    function loadCachedSamples() {
+      if (!cachedSamplesPromise) {
+        cachedSamplesPromise = fetch("sample-responses.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
+      return cachedSamplesPromise;
+    }
+
+    function countSyllables(word) {
+      let w = word.toLowerCase().replace(/[^a-z]/g, "");
+      if (!w) return 0;
+      if (w.length <= 3) return 1;
+      w = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "");
+      const m = w.match(/[aeiouy]{1,2}/g);
+      return Math.max(1, m ? m.length : 1);
+    }
+
+    // Mirrors listing_rubric.json (5 landing-page pillars summing to 100)
+    function scoreListingLocal(text, complianceFlagsCount) {
+      const clean = String(text || "").replace(/\[[^\]]+\]/g, "").trim();
+      const words = clean.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || [];
+      const alpha = clean.match(/[A-Za-z]+/g) || [];
+      const sentences = clean.split(/[.!?\n]+/).filter((s) => /[A-Za-z0-9]/.test(s));
+      const wordCount = words.length;
+      const sentCount = Math.max(1, sentences.length);
+      const avgSent = wordCount / sentCount;
+      const syllables = alpha.reduce((acc, w) => acc + countSyllables(w), 0);
+      const fk = alpha.length ? Math.max(0, 0.39 * avgSent + 11.8 * (syllables / alpha.length) - 15.59) : 0;
+      const shout = alpha.filter((w) => w.length >= 4 && w === w.toUpperCase()).length;
+      const capsRatio = alpha.length ? shout / alpha.length : 0;
+      const lines = clean.split("\n").filter((l) => l.trim()).length;
+
+      const checks = [
+        { pillar: "clarity_completeness", pts: 7, ok: /\b(\d+(?:\.\d+)?[- ]?(?:bed(?:room)?s?|br|bdrm|bath(?:room)?s?)|bachelor|studio|sq\.?\s*ft\.?|square\s*feet|basement|condo|townhouse|duplex|laneway|apartment|suite)\b/i.test(clean), tip: "Include bedroom/bathroom count, unit type, or approximate square footage." },
+        { pillar: "clarity_completeness", pts: 6, ok: /\b(lease|month[- ]to[- ]month|12[- ]month|1[- ]year|fixed[- ]term)\b/i.test(clean), tip: "State the lease term clearly (for example, 12-month lease, then month-to-month)." },
+        { pillar: "clarity_completeness", pts: 6, ok: /\b(toronto|north york|east york|scarborough|etobicoke|midtown|downtown|west end|east end|annex|danforth|high park|ottawa|mississauga|brampton|hamilton|london|waterloo|kitchener|markham|vaughan|yonge|sheppard|finch|bloor|queen|king|eglinton|st\.|ave\.?|rd\.?|blvd\.?|street|avenue|road|neighbourhood|neighborhood|district)\b/i.test(clean), tip: "Name the general neighbourhood or major intersection." },
+        { pillar: "clarity_completeness", pts: 6, ok: /\b(renovated|updated|bright|sunny|sunlit|spacious|modern|freshly painted|hardwood|stainless|appliances?|dishwasher|kitchen|cabinets?|balcony|patio|private entrance|corner unit|floor[- ]to[- ]ceiling|natural light|closet|fireplace|backyard)\b/i.test(clean), tip: "Highlight tangible physical features of the unit (natural light, updated kitchen, balcony)." },
+        { pillar: "pricing_market", pts: 15, ok: /(?:\$\s?\d[\d,]*(?:\.\d{2})?\s*(?:\/|per\s+)?(?:mo(?:nth)?|monthly)\b|\brent\s*(?:is|:|of)?\s*\$\s?\d[\d,]*|\$\s?\d[\d,]*\s*(?:cad|dollars?)\s*(?:\/|per)\s*(?:mo|month)\b)/i.test(clean), tip: "State the total monthly rent upfront (for example, $2,200/month)." },
+        { pillar: "pricing_market", pts: 10, ok: /\b(utilit(?:y|ies)|hydro|heat(?:ing)?|water|electric(?:ity)?|gas|internet|all[- ]inclusive)\b/i.test(clean), tip: "Clarify which utilities (heat, water, hydro) are included or paid separately." },
+        { pillar: "presentation", pts: 5, ok: wordCount >= 20 && avgSent <= 22 && fk <= 12, tip: "Use clear, concise sentences (target under 22 words per sentence)." },
+        { pillar: "presentation", pts: 5, ok: wordCount >= 55 && wordCount <= 260, tip: "Aim for roughly 55 to 260 words: detailed without a wall of text." },
+        { pillar: "presentation", pts: 5, ok: (lines >= 2 || sentCount >= 4) && capsRatio < 0.15, tip: "Break the listing into a short headline and 2-3 readable blocks." },
+        { pillar: "trust_transparency", pts: 10, ok: complianceFlagsCount === 0, tip: "Remove any exclusionary or ideal-tenant wording." },
+        { pillar: "trust_transparency", pts: 5, ok: /\b(viewing|visit|tour|apply|application|inquire|contact|message|call|email|schedule|book|references?|credit check|credit history|rental history)\b/i.test(clean), tip: "Tell prospective tenants how to book a viewing or apply." },
+        { pillar: "trust_transparency", pts: 5, ok: /\b(service animals?|guide dogs?|accessible|step[- ]free|elevator|ramp|ground[- ]floor|wide doorways?|roll[- ]in|stairs only|walk[- ]up)\b/i.test(clean), tip: "Note physical access details (elevator, step-free, stairs) and/or welcome service animals." },
+        { pillar: "demand_fit", pts: 8, ok: /\b(laundry|washer|dryer|in[- ]suite|ensuite|parking|garage|driveway|bike storage|storage|locker|gym|fitness|elevator|air conditioning|a\/c|central air|heat pump|yard)\b/i.test(clean), tip: "List practical amenities such as laundry, parking, storage, or air conditioning." },
+        { pillar: "demand_fit", pts: 7, ok: /\b(subway|ttc|bus|transit|station|go train|lrt|streetcar|park|parks|grocery|groceries|shops?|shopping|schools?|university|campus|library|community centre|community center|cafes?|restaurants?|clinics?|bike lanes?)\b/i.test(clean), tip: "Note nearby transit routes, parks, grocery stores, or schools." }
+      ];
+
+      const pillarDefs = [
+        { id: "clarity_completeness", label: "Clarity and completeness", max: 25 },
+        { id: "pricing_market", label: "Pricing vs. market", max: 25 },
+        { id: "presentation", label: "Presentation", max: 15 },
+        { id: "trust_transparency", label: "Trust and transparency", max: 20 },
+        { id: "demand_fit", label: "Demand fit", max: 15 }
+      ];
+      const scores = Object.fromEntries(pillarDefs.map((p) => [p.id, 0]));
+      const missing_tips = [];
+      for (const c of checks) {
+        if (c.ok) scores[c.pillar] += c.pts;
+        else missing_tips.push(c.tip);
+      }
+      const pillars = pillarDefs.map((p) => ({ ...p, score: scores[p.id] }));
+      const total = pillars.reduce((a, p) => a + p.score, 0);
+      const band = total >= 80 ? "Strong" : total >= 60 ? "Good" : total >= 40 ? "Fair" : "Needs work";
+      return { total, max_total: 100, band, pillars, missing_tips };
+    }
+
+    function runFallback(text, apiUnavailableReason = "") {
       const raw = [];
       for (const rule of FALLBACK_RULES) {
         rule.pattern.lastIndex = 0;
@@ -1272,14 +1480,37 @@
           lastEnd = item.end;
         }
       }
-      return { mode: "fallback", status: findings.length ? "flagged" : "pass", findings };
+      const original_score = scoreListingLocal(text, findings.length);
+      return {
+        mode: "fallback",
+        api_unavailable_reason: apiUnavailableReason,
+        status: findings.length ? "flagged" : "pass",
+        findings,
+        original_score,
+        suggested_copy: "",
+        suggested_score: null,
+        score_delta: 0
+      };
+    }
+
+    async function matchCachedSample(text) {
+      const cache = await loadCachedSamples();
+      if (!cache) return null;
+      const target = text.trim();
+      for (const entry of Object.values(cache)) {
+        if (entry && typeof entry.text === "string" && entry.text.trim() === target && entry.response) {
+          return { ...entry.response, mode: "cached_demo" };
+        }
+      }
+      return null;
     }
 
     async function reviewListing(text, shared) {
       if (state.abortController) state.abortController.abort();
       state.abortController = new AbortController();
-      const isStaticHost = window.location.hostname.endsWith("github.io");
-      if (window.location.protocol.startsWith("http") && !isStaticHost) {
+      const isStaticHost = window.location.hostname.endsWith("github.io") || !window.location.protocol.startsWith("http");
+
+      if (!isStaticHost) {
         try {
           const res = await fetch("/api/review", {
             method: "POST",
@@ -1293,7 +1524,14 @@
           if (err.name === "AbortError") throw err;
         }
       }
-      return runFallback(text);
+
+      const cached = await matchCachedSample(text);
+      if (cached) return cached;
+
+      const reason = isStaticHost
+        ? "Live AI review isn't active on this static preview — showing a local check. Try a fictional example for a full cached review."
+        : "Live AI review isn't active (API key not configured) — showing a local check. Try a fictional example for a full cached review.";
+      return runFallback(text, reason);
     }
 
     function updateCharCount(ta, el) {
@@ -1324,33 +1562,88 @@
     function setResultTab(tab) {
       state.resultTab = tab;
       $("rtab-legal").setAttribute("aria-selected", String(tab === "legal"));
-      $("rtab-tips").setAttribute("aria-selected", String(tab === "tips"));
+      $("rtab-score").setAttribute("aria-selected", String(tab === "score"));
+      $("rtab-rewrite").setAttribute("aria-selected", String(tab === "rewrite"));
       renderCitationPanel();
+    }
+
+    function applySuggestedCopyToEditor() {
+      const suggested = state.result && state.result.suggested_copy;
+      if (!suggested) return;
+      $("revise-input").value = suggested;
+      $("ad-input").value = suggested;
+      updateCharCount($("revise-input"), $("revise-char-count"));
+      updateCharCount($("ad-input"), $("char-count"));
+      goToSlide(2);
     }
 
     function renderCitationPanel() {
       const panel = $("citation-panel");
+      const score = state.result.original_score || scoreListingLocal(state.text, state.spans.length);
 
-      if (state.resultTab === "tips") {
-        const tips = state.missingTips;
+      if (state.resultTab === "score") {
+        const tips = (score.missing_tips || []).slice(0, 4);
         panel.innerHTML = `
           <div class="cite-bar">
             <div class="cite-bar-left">
-              <span class="kind-badge tip">Suggestion · Not law</span>
-              <span class="cite-counter">${tips.length} optional detail${tips.length === 1 ? "" : "s"}</span>
+              <span class="kind-badge tip">Listing score</span>
+              <span class="cite-counter">${score.total} / ${score.max_total || 100} (${escapeHtml(score.band || "")})</span>
             </div>
           </div>
           <div class="cite-body">
+            <div class="pillar-list">
+              ${(score.pillars || []).map((p) => {
+                const pct = Math.round((p.score / p.max) * 100);
+                return `
+                  <div class="pillar-row">
+                    <div class="pillar-head">
+                      <span>${escapeHtml(p.label)}</span>
+                      <span>${p.score} / ${p.max}</span>
+                    </div>
+                    <div class="pillar-track"><div class="pillar-fill" style="width:${pct}%"></div></div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
             ${tips.length ? `
-              <p class="cite-obs" style="margin:0;">Renters often look for these details. Adding them is optional and not required by law:</p>
-              <div class="tips-chips">
-                ${tips.map((t) => `<span class="tip-pill">${escapeHtml(t)}</span>`).join("")}
+              <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+                <div style="font-size:0.78rem; font-weight:600; color:var(--ink-secondary); margin-bottom:6px;">To raise your score (optional tips, not law):</div>
+                <ul style="margin:0; padding-left:18px; font-size:0.84rem; color:var(--ink-secondary);">
+                  ${tips.map((t) => `<li style="margin-bottom:4px;">${escapeHtml(t)}</li>`).join("")}
+                </ul>
               </div>
-            ` : `
-              <p class="cite-obs" style="margin:0;">This listing already covers utilities, parking, lease length, laundry, and accessibility.</p>
-            `}
+            ` : ""}
           </div>
         `;
+        return;
+      }
+
+      if (state.resultTab === "rewrite") {
+        const suggested = String(state.result.suggested_copy || "").trim();
+        const sScore = state.result.suggested_score;
+        const delta = Number(state.result.score_delta || 0);
+        if (!suggested) {
+          panel.innerHTML = `
+            <div class="cite-body">
+              <p class="cite-obs" style="margin:0;">Full compliant rewrites require an active AI backend. Select a fictional example ad to see a cached before-and-after rewrite, or edit flagged phrases in Stage 3.</p>
+            </div>
+          `;
+          return;
+        }
+        panel.innerHTML = `
+          <div class="cite-bar">
+            <div class="cite-bar-left">
+              <span class="kind-badge tip">Suggested rewrite</span>
+              ${sScore ? `<span class="cite-counter">${score.total} &rarr; ${sScore.total} / 100${delta > 0 ? ` (+${delta})` : ""}</span>` : ""}
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="use-rewrite-btn">Use this rewrite</button>
+          </div>
+          <div class="cite-body">
+            <div class="rewrite-preview">${escapeHtml(suggested)}</div>
+            <p class="cite-obs" style="margin:0; font-size:0.81rem;">Bracketed placeholders like [add ...] are not counted in the score until you fill them in.</p>
+          </div>
+        `;
+        $("use-rewrite-btn").addEventListener("click", applySuggestedCopyToEditor);
         return;
       }
 
@@ -1358,7 +1651,7 @@
       if (!count) {
         panel.innerHTML = `
           <div class="cite-body">
-            <span class="status-pill is-ok" style="margin-bottom:8px;">All clear</span>
+            <span class="status-pill is-ok" style="margin-bottom:8px;">Clear</span>
             <p class="cite-obs" style="margin:0;">No wording conflicted with the checked Ontario Human Rights Code guidance.</p>
           </div>
         `;
@@ -1405,7 +1698,8 @@
       state.activeIdx = idx;
       state.resultTab = "legal";
       $("rtab-legal").setAttribute("aria-selected", "true");
-      $("rtab-tips").setAttribute("aria-selected", "false");
+      $("rtab-score").setAttribute("aria-selected", "false");
+      $("rtab-rewrite").setAttribute("aria-selected", "false");
       $("annotated-doc").querySelectorAll(".hl").forEach((el) => {
         el.classList.toggle("is-active", Number(el.dataset.idx) === idx);
       });
@@ -1414,10 +1708,14 @@
 
     function renderResults() {
       const count = state.spans.length;
-      const tipCount = state.missingTips.length;
+      const score = state.result.original_score || scoreListingLocal(state.text, count);
+      const sScore = state.result.suggested_score;
+      const delta = Number(state.result.score_delta || 0);
+      const hasRewrite = Boolean(String(state.result.suggested_copy || "").trim());
 
       $("rtab-legal").textContent = `Legal conflicts (${count})`;
-      $("rtab-tips").textContent = `Missing details (${tipCount})`;
+      $("rtab-score").textContent = `Score (${score.total}/100)`;
+      $("rtab-rewrite").textContent = hasRewrite && delta > 0 ? `Suggested copy (+${delta})` : "Suggested copy";
 
       if (count > 0) {
         $("summary-pill").textContent = `${count} flagged`;
@@ -1429,8 +1727,37 @@
         $("s2-next-btn").textContent = "Copy clean listing →";
       }
 
-      $("mode-pill").hidden = state.result.mode !== "fallback";
-      if (state.result.mode === "fallback") $("mode-pill").textContent = "Quick offline check";
+      if (state.result.mode === "cached_demo") {
+        $("mode-pill").textContent = "Cached example review";
+        $("mode-pill").hidden = false;
+      } else if (state.result.mode === "fallback") {
+        $("mode-pill").textContent = "Local offline check";
+        $("mode-pill").hidden = false;
+      } else {
+        $("mode-pill").hidden = true;
+      }
+
+      $("api-notice-slot").innerHTML = state.result.api_unavailable_reason
+        ? `<div class="api-notice" role="status">${escapeHtml(state.result.api_unavailable_reason)}</div>`
+        : "";
+
+      $("score-strip").innerHTML = `
+        <div class="summary-card">
+          <div class="summary-kicker">1 / LAW</div>
+          <div class="summary-value ${count > 0 ? "is-bad" : "is-ok"}">
+            ${count > 0 ? `Needs review: ${count} issue${count === 1 ? "" : "s"}` : "Clear: 0 issues"}
+          </div>
+          <div style="font-size:0.83rem; color:var(--ink-secondary);">Ontario Human Rights Code (OHRC guidance)</div>
+        </div>
+        <div class="summary-card is-score">
+          <div class="score-big">${score.total}</div>
+          <div>
+            <div class="summary-kicker">2 / SCORE</div>
+            <div style="font-size:0.85rem; color:#E8F6FA;">${escapeHtml(score.band || "")} · 5-dimension rubric</div>
+            ${sScore && delta > 0 ? `<span class="score-delta-pill">&rarr; ${sScore.total}/100 with rewrite (+${delta})</span>` : ""}
+          </div>
+        </div>
+      `;
 
       $("exception-slot").innerHTML = state.shared
         ? `<div class="exception-note"><strong>Shared accommodation:</strong> Human Rights Code s. 21(1) exempts units sharing a kitchen or bathroom with the owner or their family.</div>`
@@ -1454,10 +1781,11 @@
         btn.addEventListener("click", () => setActiveFinding(Number(btn.dataset.idx)));
       });
 
-      setResultTab("legal");
+      setResultTab(count > 0 ? "legal" : "score");
 
       // Slide 3 state
       $("fix-hint").hidden = true;
+      $("load-suggested-btn").hidden = !hasRewrite;
       if (count > 0) {
         $("s3-revise-mode").hidden = false;
         $("s3-clean-mode").hidden = true;
@@ -1499,6 +1827,8 @@
         $("s3-revise-mode").hidden = true;
         $("s3-clean-mode").hidden = false;
         $("clean-copy-box").textContent = state.text;
+        $("clean-score-pill").textContent = `Score: ${score.total} / 100 (${score.band})`;
+        $("clean-score-pill").hidden = false;
       }
     }
 
@@ -1566,7 +1896,13 @@
     });
 
     $("rtab-legal").addEventListener("click", () => setResultTab("legal"));
-    $("rtab-tips").addEventListener("click", () => setResultTab("tips"));
+    $("rtab-score").addEventListener("click", () => setResultTab("score"));
+    $("rtab-rewrite").addEventListener("click", () => setResultTab("rewrite"));
+    $("load-suggested-btn").addEventListener("click", () => {
+      if (!state.result || !state.result.suggested_copy) return;
+      $("revise-input").value = state.result.suggested_copy;
+      updateCharCount($("revise-input"), $("revise-char-count"));
+    });
 
     $("tab-0").addEventListener("click", () => goToSlide(0));
     $("tab-1").addEventListener("click", () => goToSlide(1));

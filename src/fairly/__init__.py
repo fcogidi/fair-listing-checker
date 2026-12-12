@@ -1,4 +1,4 @@
-"""Fair Listing Checker: educational review of Ontario rental ad wording.
+"""Fairly: educational review of Ontario rental listing wording and quality.
 
 The package is a one-day hackathon prototype. Everything it reports is
 informational and grounded in published Ontario Human Rights Commission
