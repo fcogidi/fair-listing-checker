@@ -702,7 +702,7 @@
         </li>
       </ul>
       <p style="margin: 0;">
-        <strong>How AI review works:</strong> When opened via <code>python3 server.py</code> with an API key set in your terminal environment,
+        <strong>How AI review works:</strong> When opened via <code>uv run fair-listing-checker</code> with an API key set in your local <code>.env</code>,
         each draft is sent to the AI model along with the Ontario rules above. If no server or API key is available, it falls back to the built-in phrase check and says so clearly.
       </p>
     </section>
@@ -922,8 +922,8 @@
         mode: "fallback",
         status: findings.length > 0 ? "flagged" : "pass",
         overall_observation: findings.length > 0
-          ? `Fallback pattern check found ${findings.length} common example phrase(s) from the OHRC fact sheet. Connect an AI key with server.py to catch nuanced or reworded phrasing.`
-          : "Fallback pattern check found no common OHRC example warning phrases. Connect an AI key with server.py for a full AI review.",
+          ? `Fallback pattern check found ${findings.length} common example phrase(s) from the OHRC fact sheet. Add an OpenRouter API key to the repo-root .env file (see README) to catch nuanced or reworded phrasing.`
+          : "Fallback pattern check found no common OHRC example warning phrases. Add an OpenRouter API key to the repo-root .env file (see README) for a full AI review.",
         findings
       };
     }
@@ -950,7 +950,7 @@
         }
       }
       const fallback = runFallbackReview(payload);
-      fallback.fallbackReason = "Page is opened as a local file rather than via python3 server.py.";
+      fallback.fallbackReason = "Page is opened as a local file rather than through the local server (uv run fair-listing-checker).";
       return fallback;
     }
 
@@ -1104,7 +1104,7 @@
     async function checkAiStatus() {
       const badge = document.getElementById("ai-status-badge");
       if (!window.location.protocol.startsWith("http")) {
-        badge.textContent = "Fallback mode (open via server.py for AI)";
+        badge.textContent = "Fallback mode (start the local server for AI)";
         return;
       }
       try {

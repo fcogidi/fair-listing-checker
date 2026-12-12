@@ -59,6 +59,12 @@ Adapt how you work to `Mode` in `me.md`:
 - **Python**: Python 3.13 managed with `uv` (`pyproject.toml`, `.python-version`).
   - Add dependencies with `uv add <package>`.
   - Run scripts with `uv run python <script>`.
+  - Everything is a real package under `src/fair_listing_checker/`, so `uv run python -c "import fair_listing_checker"` works from the repo root. `uv sync` installs it in editable mode.
+- **Repo layout**: one source tree and one README.
+  - `src/fair_listing_checker/` — Python package (`server.py`, `ontario_law_agent.py`).
+  - `src/fair_listing_checker/static/index.html` — the single-file interface, served by `server.py`.
+  - `uv run fair-listing-checker` (or `uv run python -m fair_listing_checker`) starts it at `http://127.0.0.1:8000`.
+  - `slides/` — presentation files. `notes/<first-name>.md` — personal drafts. `README.md` at the root is the only README; do not add per-folder READMEs.
 - **Frontend / demo**: Prefer lightweight, offline-resilient setups (such as plain HTML/CSS/JS or a minimal local web app) that run reliably on the demo laptop even if library Wi-Fi hiccups.
 - **Avoid file collisions**:
   - During brainstorming, write personal research, ideas, or drafts to `notes/<first-name>.md` (lowercase, e.g., `notes/enock.md`).

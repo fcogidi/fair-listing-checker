@@ -1,26 +1,54 @@
 #!/usr/bin/env python3
-"""Local server for Fair Rental Ad Checker powered by LangChain Agentic RAG.
+"""Local server for the Fair Listing Checker (LangChain Agentic RAG).
 
-Loads OPENROUTER_API_KEY from .env (via python-dotenv) and runs the
-LangChain agent in ontario_law_agent.py using google/gemini-4-hydrogen.
+Serves the self-contained interface from ``fair_listing_checker/static/`` and
+exposes two JSON endpoints:
+
+- ``GET  /api/status`` -> whether an OpenRouter key is configured
+- ``POST /api/review`` -> runs the Ontario law review agent
+
+Run it with ``uv run fair-listing-checker`` (or ``uv run python -m
+fair_listing_checker``) from the repository root. ``OPENROUTER_API_KEY`` is read
+from the repo-root ``.env`` via python-dotenv.
 """
 
+from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 
 from dotenv import load_dotenv
 
-load_dotenv(Path(__file__).resolve().parent / ".env")
+from fair_listing_checker.ontario_law_agent import (
+    DEFAULT_MODEL,
+    get_agent_config,
+    run_ontario_law_agent,
+)
 
-from ontario_law_agent import get_agent_config, run_ontario_law_agent
+PACKAGE_DIR = Path(__file__).resolve().parent
+STATIC_DIR = PACKAGE_DIR / "static"
+INDEX_FILE = STATIC_DIR / "index.html"
+
+# src/fair_listing_checker/server.py -> repository root. Only correct for an
+# editable install, which is what `uv sync` produces; the .env lookup below is
+# a no-op when this path does not exist.
+REPO_ROOT = PACKAGE_DIR.parents[1]
 
 PORT = int(os.environ.get("PORT", "8000"))
 
 
+def load_environment() -> None:
+    """Load .env from the working directory tree, then from the repo root."""
+    load_dotenv()
+    load_dotenv(REPO_ROOT / ".env")
+
+
 class Handler(SimpleHTTPRequestHandler):
-    def send_json(self, code, data):
+    """Static file handler plus the two review API endpoints."""
+
+    def send_json(self, code: int, data: dict) -> None:
         encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -28,7 +56,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(encoded)
 
-    def do_GET(self):
+    def do_GET(self) -> None:
         if self.path == "/api/status":
             cfg = get_agent_config()
             self.send_json(
@@ -42,7 +70,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         super().do_GET()
 
-    def do_POST(self):
+    def do_POST(self) -> None:
         if self.path != "/api/review":
             self.send_json(404, {"error": "Not found"})
             return
@@ -75,11 +103,27 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(502, {"error": f"LangChain agent review failed: {err}"})
 
 
-if __name__ == "__main__":
-    print(f"Serving Fair Rental Ad Checker at http://127.0.0.1:{PORT}")
+def main() -> int:
+    if not INDEX_FILE.is_file():
+        print(f"Missing interface file: {INDEX_FILE}", file=sys.stderr)
+        return 1
+
+    load_environment()
+    handler = partial(Handler, directory=str(STATIC_DIR))
+
+    print(f"Serving Fair Listing Checker at http://127.0.0.1:{PORT}")
     cfg = get_agent_config()
     if cfg["configured"]:
         print(f"LangChain Agentic RAG ready: {cfg['provider']} ({cfg['model']})")
     else:
-        print("OPENROUTER_API_KEY not found yet.")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+        print(
+            "OPENROUTER_API_KEY not found yet: the offline checker still works, "
+            f"the AI review will stay disabled (default model: {DEFAULT_MODEL})."
+        )
+
+    ThreadingHTTPServer(("127.0.0.1", PORT), handler).serve_forever()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
