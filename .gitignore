@@ -1,0 +1,26 @@
+# Local personal agent profile (never commit)
+me.md
+
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+
+# Hackathon slide upload archive
+slides/slides.tgz
+slides.tgz

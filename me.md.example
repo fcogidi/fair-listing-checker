@@ -1,0 +1,8 @@
+# Copy this file to me.md in the repo root (me.md is gitignored).
+# Fill in your own details so your coding agent adapts to how you work.
+
+Name: YourFirstName
+Background: e.g. Software engineer / Operations / M&A Finance / Marketing
+Mode: builder | technical-adjacent | non-coder
+Git_access: true | false
+Current_focus: e.g. brainstorming, research, synthetic examples, prototype, slides
